@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VentureWeavers</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081012">
+<link rel="preload" as="image" href="assets/complex-wide.webp" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="assets/complex-tall.webp" media="(max-aspect-ratio: 1/1)">
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bg" aria-hidden="true"><span class="glow" id="glow"></span><span class="grain"></span></div>
+
+  <header class="top">
+    <button class="logo" type="button" data-slide="house" aria-label="VentureWeavers home"><img class="ic" src="assets/brand/vw-icon.png" alt=""><img class="wm" src="assets/brand/logo-on-dark.svg" alt="VentureWeavers"></button>
+    <nav class="pager" id="pager" aria-label="Spaces"></nav>
+    <div class="tr">
+      <button class="ib" type="button" data-go="home" data-tip="Home" aria-label="Home"><i data-lucide="house"></i></button>
+      <button class="ib" type="button" data-go="notifications" data-tip="Notifications" aria-label="Notifications, 2 unread"><i data-lucide="bell"></i><span class="badge" id="badge">2</span></button>
+      <button class="ib" type="button" data-go="messages" data-tip="Messages" aria-label="Messages"><i data-lucide="message-square"></i></button>
+      <button class="me-btn" type="button" data-slide="me" aria-label="My space">LM</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="track" id="track"></div>
+    <button class="nav-arrow prev" type="button" id="prev" aria-label="Previous space"><i data-lucide="chevron-left"></i></button>
+    <button class="nav-arrow next" type="button" id="next" aria-label="Next space"><span id="nextName"></span><i data-lucide="chevron-right"></i></button>
+  </main>
+
+  <div class="shade" id="shade"></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="p-h">
+      <span id="pLead"></span>
+      <span class="crumb" id="crumb"></span>
+      <button class="p-x" type="button" id="pClose" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="p-b" id="pBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="preview-badge">Preview · sample content</div>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
