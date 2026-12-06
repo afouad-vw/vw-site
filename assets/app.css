@@ -387,3 +387,15 @@ body .preview-badge { left: auto; right: 12px; bottom: 10px; transform: none; fo
 .bld { position: absolute; inset: 0; height: auto; }
 .bld img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
 @media (min-width: 900px) { .bld { left: 50%; right: auto; width: min(100%, 760px); transform: translateX(-50%); } }
+
+/* ---- v4: buildings back to their earlier size, glow not clipped */
+.vis { overflow: visible; }
+.bld img { inset: 5% 0; height: 90%; }
+@media (min-width: 900px) { .bld { width: min(62vw, 680px); } }
+@media (max-width: 899px) { .bld img { inset: 8% 0; height: 84%; } }
+/* lighter rendering while moving between spaces */
+.co-tag { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8,15,17,.86); }
+.float { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02)), rgba(9,21,22,.82); }
+.nav-arrow, .ib { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(11,18,20,.8); }
+.slide > .inner { transform: translate3d(calc(var(--p, 0) * 18%), 0, 0) scale(calc(1 - var(--a, 0) * .1)); backface-visibility: hidden; }
+.track.gliding .s-house .pan img, .track.gliding .bld, .track.gliding .word, .track.gliding .float, .track.gliding .orbit { animation-play-state: paused; }

@@ -53,7 +53,7 @@
           </picture>
         </div>
         <a class="bb" data-lh="1.1" href="#space-outloud" style="--c:var(--outloud)" data-x="33,22" data-y="37,49.5"><span class="bb-card"><b>01</b><strong>Outloud</strong><small>Media</small></span><i></i></a>
-        <a class="bb" data-lh="1.1" href="#space-tvs" style="--c:var(--tvs-tint)" data-x="67,78" data-y="35,50"><span class="bb-card"><b>02</b><strong>The Venture School</strong><small>Education</small></span><i></i></a>
+        <a class="bb" data-lh="1.1" href="#space-tvs" style="--c:var(--tvs-tint)" data-x="67,78" data-y="35,50"><span class="bb-card"><b>02</b><strong><span class="full">The Venture School</span><span class="short">TVS</span></strong><small>Education</small></span><i></i></a>
         <a class="bb" data-lh=".55" href="#space-brickr" style="--c:var(--brickr-tint)" data-x="69,79" data-y="62,63"><span class="bb-card"><b>03</b><strong>BRICKR</strong><small>Fractional leadership</small></span><i></i></a>
         <a class="bb" data-lh=".55" href="#space-eureka" style="--c:var(--eureka-tint)" data-x="31,20" data-y="64,63"><span class="bb-card"><b>04</b><strong>Eureka</strong><small>Products lab</small></span><i></i></a>
         <a class="bb bb-v" data-lh=".8" href="#veaas" style="--c:var(--veaas-tint)" data-x="50,50" data-y="49,55.5"><span class="bb-card"><b>+</b><strong>VEaaS</strong><small>For organisations</small></span><i></i></a>
@@ -93,7 +93,7 @@
 
 <!-- ============================================================ statement lit by scroll -->
 <section class="statement wrap" aria-label="What we do">
-  <p class="lit" data-lit data-teal="woven,house.">Shows on stage, a school for venture, partners who build with you and a lab for our own products. Four spaces and one service for organisations, woven into one house.</p>
+  <p class="lit" data-lit data-teal="woven,house">Shows on stage, a school for venture, partners who build with you and a lab for our own products. Four spaces and one service for organisations, woven into one house.</p>
 </section>
 
 <!-- ============================================================ walk through the house (pinned camera) -->
@@ -378,7 +378,7 @@
 <section id="team" class="team">
   <div class="wrap">
     <p class="eyebrow" data-reveal>Who we are</p>
-    <h2 data-reveal style="--d:1">Two ecosystem builders. Built in Cairo, working across MENA.</h2>
+    <h2 class="lit" data-lit data-teal="Cairo,MENA">Two ecosystem builders. Built in Cairo, working across MENA.</h2>
     <p class="lede" data-reveal style="--d:2">Combined, we bring 30+ years of experience across different industries, stages and markets, and every space is run hands-on by the two of us.</p>
     <ul class="fields" data-reveal style="--d:3"><li>Venture building</li><li>Venture operations</li><li>Investment &amp; fund management</li><li>Consulting</li><li>Ecosystem building</li></ul>
     <div class="stats" data-reveal><div><b data-count="30" data-suffix="+">0</b><span>years combined</span></div><div><b data-count="500" data-suffix="+">0</b><span>ventures evaluated</span></div><div><b data-count="100" data-suffix="+">0</b><span>ventures advised</span></div></div>
@@ -399,13 +399,19 @@
   </div>
 </section>
 
-<!-- ============================================================ closing -->
-<section class="closing">
-  <div class="weave" aria-hidden="true"><span></span><span></span><span></span><img src="assets/brand/vw-icon.png" alt=""></div>
-  <h2 data-reveal>Step inside <span class="grad">the house.</span></h2>
-  <p data-reveal style="--d:1">Join founders, investors and builders across MENA. One account opens Outloud shows, TVS programs, meetings with the partners, the Eureka product waitlists, VW Notes and the library.</p>
-  <div class="cl-cta" data-reveal style="--d:2"><a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a><a class="btn btn-ghost btn-lg" href="app.html#p=brickr/fractional">Request a meeting</a></div>
-  <p class="cl-in" data-reveal style="--d:3">Already a member? <a href="app.html">Sign in</a></p>
+<!-- ============================================================ closing: the camera dives into the rotunda -->
+<section class="closing" id="closing">
+  <div class="cl-pin">
+    <div class="cl-bg"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/complex-tall.webp"><img src="assets/complex-wide.webp" alt="" loading="lazy"></picture></div>
+    <div class="cl-glow"></div>
+    <div class="cl-in2">
+      <div class="weave" aria-hidden="true"><span></span><span></span><span></span><img src="assets/brand/vw-icon.png" alt=""></div>
+      <h2>Step inside <span class="grad">the house.</span></h2>
+      <p>Join founders, investors and builders across MENA. One account opens Outloud shows, TVS programs, meetings with the partners, the Eureka product waitlists, VW Notes and the library.</p>
+      <div class="cl-cta"><a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a><a class="btn btn-ghost btn-lg" href="app.html#p=brickr/fractional">Request a meeting</a></div>
+      <p class="cl-in">Already a member? <a href="app.html">Sign in</a></p>
+    </div>
+  </div>
 </section>
 </main>
 

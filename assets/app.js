@@ -106,7 +106,7 @@
   }
   let glide = 0;
   const finePtr = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  function stopGlide() { if (glide) { cancelAnimationFrame(glide); glide = 0; track.style.scrollSnapType = ""; } }
+  function stopGlide() { if (glide) { cancelAnimationFrame(glide); glide = 0; track.style.scrollSnapType = ""; track.classList.remove("gliding"); } }
   function goSlide(i, smooth = true) {
     i = Math.max(0, Math.min(SLIDES.length - 1, i));
     setCur(i);
@@ -115,13 +115,15 @@
     if (!smooth || still || Math.abs(dist) < 1) { track.scrollLeft = to; morph(); return; }
     if (!finePtr) { track.scrollTo({ left: to, behavior: "smooth" }); return; }
     const n = Math.abs(dist) / track.clientWidth, ms = Math.min(1100, 640 + (n - 1) * 130), t0 = performance.now();
-    const ease = (t) => 1 - Math.pow(1 - t, 4);
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     track.style.scrollSnapType = "none";
+    track.classList.add("gliding");
     const step = (now) => {
       const t = Math.min(1, (now - t0) / ms);
       track.scrollLeft = from + dist * ease(t);
       morph();
-      if (t < 1) glide = requestAnimationFrame(step); else { glide = 0; track.style.scrollSnapType = ""; }
+      if (t < 1) glide = requestAnimationFrame(step);
+      else { glide = 0; track.style.scrollSnapType = ""; track.classList.remove("gliding"); }
     };
     glide = requestAnimationFrame(step);
   }
@@ -142,16 +144,24 @@
     if (i !== cur) setCur(i);
     if (!still) { cancelAnimationFrame(raf); raf = requestAnimationFrame(morph); }
   }, { passive: true });
-  let wheelLock = 0;
+  // Desktop: one wheel or trackpad gesture moves exactly one space. The gesture's tail (momentum) is swallowed,
+  // and the next step waits until the glide is done and the wheel has been quiet for a moment.
+  let busy = false, lastAbs = 0, lastT = 0;
   track.addEventListener("wheel", (e) => {
     if (!finePtr || app.classList.contains("open")) return;
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
-    if (Math.abs(d) < 12) return;
+    if (e.target.closest(".dock-row")) return;
+    const d = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     e.preventDefault();
-    const now = performance.now();
-    if (now < wheelLock) return;
-    wheelLock = now + 700;
-    goSlide(cur + (d > 0 ? 1 : -1));
+    const now = performance.now(), abs = Math.abs(d), gap = now - lastT;
+    const rising = abs > lastAbs * 1.3 + 4 && abs > 12;
+    lastAbs = abs; lastT = now;
+    if (glide) return;
+    if (busy) { if (gap > 350 || rising) busy = false; else return; }
+    if (abs < 6) return;
+    const next = cur + (d > 0 ? 1 : -1);
+    if (next < 0 || next >= SLIDES.length) return;
+    busy = true;
+    goSlide(next);
   }, { passive: false });
   $("#prev").addEventListener("click", () => goSlide(cur - 1));
   $("#next").addEventListener("click", () => goSlide(cur + 1));

@@ -38,7 +38,7 @@
   // Scroll text lit word by word
   const lits = $$("[data-lit]").map((el) => {
     const teal = (el.dataset.teal || "").split(",");
-    el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="${teal.includes(w) ? "t" : ""}">${w} </span>`).join("");
+    el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="${teal.includes(w.replace(/[,.]/g, "")) ? "t" : ""}">${w} </span>`).join("");
     return { el, words: $$("span", el) };
   });
 
@@ -114,7 +114,7 @@
       b.style.setProperty("--o", o);
       b.style.setProperty("--pe", o > 0.6 ? "auto" : "none");
       b.style.setProperty("--lh", (24 + 56 * o) * (+b.dataset.lh || 1) + "px");
-      b.style.transform = `rotateZ(${-rz}deg) rotateY(${-ry}deg) rotateX(${-rx}deg) scale(${1 / s})`;
+      b.style.transform = `rotateZ(${-rz}deg) rotateY(${-ry}deg) rotateX(${-rx}deg) scale(${(tall ? 0.9 : 1) / s})`;
       b.style.transformOrigin = "0 0";
     });
     const c = clamp(p / 0.22);
@@ -183,7 +183,7 @@
   const veaas = $("#veaas"), ring = $("#vRing"), els = $$(".v-el", veaas);
   let R = 360;
   function sizeVeaas() {
-    R = vw < 700 ? Math.min(vw * 0.36, 170) : Math.min(vw * 0.32, 430);
+    R = vw < 700 ? Math.min(vw * 0.34, 150) : Math.min(vw * 0.32, 430);
     els.forEach((el, i) => (el.dataset.base = i * 60));
   }
   function drawVeaas() {
@@ -191,7 +191,7 @@
     if (r.bottom < -50 || r.top > vh + 50) return;
     const p = prog(veaas);
     const ang = -p * 330 + 18;
-    ring.style.transform = `translateY(${vw < 700 ? 0 : -10}px) rotateX(-10deg) rotateY(${ang}deg)`;
+    ring.style.transform = `translateY(${vw < 700 ? 70 : -10}px) rotateX(${vw < 700 ? -16 : -10}deg) rotateY(${ang}deg)`;
     let best = 0, bestCos = -2;
     els.forEach((el, i) => {
       const w = ((i * 60 + ang) * Math.PI) / 180, c = Math.cos(w);
@@ -219,7 +219,7 @@
   /* ---------------- who it's for: a row that travels sideways */
   const who = $("#who"), row = $("#whoRow"), whoCards = $$("article", row);
   function drawWho() {
-    if (vw < 900 || still) { row.style.transform = ""; whoCards.forEach((c) => { c.style.removeProperty("--ry"); c.style.removeProperty("--tz"); }); return; }
+    if (still) { row.style.transform = ""; whoCards.forEach((c) => { c.style.removeProperty("--ry"); c.style.removeProperty("--tz"); }); return; }
     const r = who.getBoundingClientRect();
     if (r.bottom < 0 || r.top > vh) return;
     const p = prog(who), shift = p * Math.max(0, row.scrollWidth - vw);
@@ -230,7 +230,7 @@
       c.style.setProperty("--sc", (1 - Math.min(1, Math.abs(d)) * 0.08).toFixed(3));
     });
   }
-  function sizeWho() { if (vw >= 900 && !still) who.style.height = row.scrollWidth - vw + vh * 1.6 + "px"; else who.style.height = ""; }
+  function sizeWho() { if (!still) who.style.height = row.scrollWidth - vw + vh * (vw < 900 ? 1.3 : 1.6) + "px"; else who.style.height = ""; }
 
   /* ---------------- flagships: rooms tilt with scroll and pointer */
   const flags = $$(".fl-vis").map((v) => ({ v, frame: $(".fl-frame", v), uis: $$(".fl-ui", v), hover: false, hx: 0, hy: 0 }));
@@ -255,6 +255,48 @@
         u.style.setProperty("--my", (f.hover ? f.hy * depth : (0.5 - q) * depth * 3) + "px");
       });
     });
+  }
+
+  /* flagships: the room opens, the copy drifts */
+  const fls = $$(".fl");
+  function drawFl() {
+    fls.forEach((f) => {
+      const r = f.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const q = pass(f), o = ease(clamp((q - 0.05) / 0.4));
+      const fr = $(".fl-frame", f);
+      fr.style.setProperty("--clip", ((1 - o) * 22).toFixed(1) + "%");
+      fr.style.setProperty("--zs", (1.18 - 0.18 * o).toFixed(3));
+      $(".fl-txt", f).style.setProperty("--ty", ((0.5 - q) * 60).toFixed(1) + "px");
+    });
+  }
+  /* who we are: the founder cards swing in from both sides */
+  const fds = $$(".fd");
+  function drawTeam() {
+    fds.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const q = clamp((vh - r.top) / (vh * 0.75)), o = ease(q), side = i % 2 ? -1 : 1;
+      c.style.setProperty("--fr", (side * (1 - o) * 28).toFixed(2) + "deg");
+      c.style.setProperty("--fz", ((1 - o) * -160).toFixed(1) + "px");
+      c.style.setProperty("--fo", side > 0 ? "0%" : "100%");
+      c.style.setProperty("--fo2", (0.2 + 0.8 * o).toFixed(3));
+      $(".fd-ph img", c).style.setProperty("--py", (pass(c) * 30).toFixed(1) + "%");
+    });
+  }
+  /* step inside: dive into the rotunda, then the invitation */
+  const cl = $("#closing");
+  function drawClosing() {
+    const r = cl.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) return;
+    const p = prog(cl), z = ease(clamp(p / 0.6)), c = ease(clamp((p - 0.42) / 0.3));
+    cl.style.setProperty("--zs", (1 + z * 3.2).toFixed(3));
+    cl.style.setProperty("--zo", (1 - z * 0.88).toFixed(3));
+    cl.style.setProperty("--zb", (z * 6).toFixed(1) + "px");
+    cl.style.setProperty("--gs", (0.3 + z * 0.9).toFixed(3));
+    cl.style.setProperty("--go", (z * 0.9).toFixed(3));
+    cl.style.setProperty("--co", c.toFixed(3));
+    $(".cl-in2", cl).style.pointerEvents = c > 0.5 ? "" : "none";
   }
 
   function drawLits() {
@@ -317,7 +359,7 @@
       nav.classList.toggle("solid", y > 40);
       if (visible(hero)) drawHero();
       if (visible(jr)) drawJourney();
-      spaces.forEach(drawSpace); drawVeaas(); drawPhones(); drawWho(); drawFlags(); drawLits();
+      spaces.forEach(drawSpace); drawVeaas(); drawPhones(); drawWho(); drawFlags(); drawLits(); drawFl(); drawTeam(); drawClosing();
     }
     requestAnimationFrame(frame);
   }
