@@ -45,7 +45,7 @@
   // Smooth scrolling
   let lenis = null;
   if (!still && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
+    lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.85, touchMultiplier: 1.1, smoothWheel: true });
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -81,7 +81,7 @@
   const pass = (el) => { const r = el.getBoundingClientRect(); return clamp((vh - r.top) / (vh + r.height)); };
 
   /* ---------------- hero: the photo lifts into a tilted model with standing signs */
-  const hero = $("#top"), plane = $("#hPlane"), heroImg = $(".h-img img", hero), copy = $(".h-copy"), bbs = $$(".bb", hero);
+  const cap2 = $(".h-cap2"), hero = $("#top"), plane = $("#hPlane"), heroImg = $(".h-img img", hero), copy = $(".h-copy"), bbs = $$(".bb", hero);
   let pW = 0, pH = 0, tall = false, mx = 0, my = 0;
   function sizeHero() {
     tall = vw / vh <= 1;
@@ -97,11 +97,15 @@
   function drawHero() {
     const p = prog(hero);
     const t = ease(clamp((p - 0.04) / 0.62));
-    const s = lerp(1, Math.min(0.8, (0.92 * vw) / pW), t);
+    const capB = 78, bbH = tall ? 80 : 120;
+    const room = Math.max(140, vh - capB - bbH - (tall ? cap2.offsetHeight + 40 : 30));
+    const sEnd = Math.min(0.8, (0.92 * vw) / pW, room / (pH * (tall ? 0.8 : 0.72)));
+    const s = lerp(1, sEnd, t);
+    const tyEnd = capB + bbH + (pH * sEnd * (tall ? 0.8 : 0.72)) / 2 - vh / 2;
     const rx = (tall ? 40 : 50) * t + my * 3 * t;
     const rz = (tall ? 0 : -7) * t;
     const ry = mx * 5 * t;
-    const ty = vh * (tall ? 0.1 : 0.07) * t;
+    const ty = tyEnd * t;
     plane.style.transform = `translateY(${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
     plane.style.setProperty("--rad", (28 * t) / s + "px");
     plane.style.setProperty("--t", t);
@@ -126,16 +130,16 @@
   /* ---------------- journey: a camera moving over the complex */
   const jr = $("#journey"), jImg = $("#jImg"), jCards = $$(".j-card", jr), jDots = $$(".j-steps i", jr);
   const STOPS = {
-    wide: [[50, 52, 1.0], [33, 38, 2.3], [67, 36, 2.3], [68, 62, 2.3], [31, 64, 2.3], [50, 50, 2.6]],
-    tall: [[50, 56, 1.0], [22, 49.5, 2.1], [78, 50, 2.1], [79, 63, 2.1], [20, 63, 2.1], [50, 55.5, 2.3]],
+    wide: [[50, 52, 1.0], [33, 38, 1.7], [67, 36, 1.7], [68, 62, 1.7], [31, 64, 1.7], [50, 50, 1.85]],
+    tall: [[50, 56, 1.0], [22, 49.5, 1.8], [78, 50, 1.8], [79, 63, 1.8], [20, 63, 1.8], [50, 55.5, 1.9]],
   };
   let jTall = null, IW = 2400, IH = 1339, jOn = -1;
   function sizeJourney() {
     const t = vw / vh <= 1;
     if (t !== jTall) {
       jTall = t;
-      jImg.src = t ? "assets/complex-tall.webp" : "assets/complex-wide.webp";
-      [IW, IH] = t ? [1440, 2580] : [2400, 1339];
+      jImg.src = t ? "assets/complex-tall.webp" : "assets/complex-wide-hd.webp";
+      [IW, IH] = t ? [1440, 2580] : [3800, 2120];
       jImg.style.width = IW + "px"; jImg.style.height = IH + "px";
     }
   }
@@ -156,7 +160,6 @@
       jCards.forEach((c, k) => c.classList.toggle("on", k === on));
       jDots.forEach((d, k) => d.classList.toggle("on", k === on));
     }
-    jr.style.setProperty("--jh", 1 - clamp(f / 0.4));
   }
 
   /* ---------------- spaces: the building flies past and its room opens */
@@ -166,11 +169,9 @@
     if (r.bottom < -50 || r.top > vh + 50) return;
     const p = still ? 1 : prog(el);
     const a = ease(clamp(p / 0.4)), b = ease(clamp((p - 0.36) / 0.28));
-    const float = Math.sin(performance.now() / 1400) * 6 * (1 - b);
     const dir = el.classList.contains("sp-r") ? -1 : 1;
-    bld.style.transform = `translateY(${float + (1 - a) * 40}px) rotateY(${dir * lerp(-30, 6, a)}deg) rotateX(${lerp(14, 4, a)}deg) scale(${lerp(0.8, 1, a) * (1 + 1.7 * b)})`;
+    bld.style.transform = `translateY(${(1 - a) * 40}px) rotateY(${dir * lerp(-30, 6, a)}deg) rotateX(${lerp(14, 4, a)}deg) scale(${lerp(0.8, 1, a) * (1 + 1.7 * b)})`;
     bld.style.opacity = 1 - b;
-    bld.style.filter = `blur(${b * 12}px) drop-shadow(0 40px 50px rgba(0,0,0,.6))`;
     room.style.opacity = b;
     room.style.transform = `translateY(${(1 - b) * 50}px) rotateX(${(1 - b) * 35}deg) scale(${lerp(0.55, 1, b)})`;
     el.style.setProperty("--m", clamp((p - 0.5) / 0.2));
@@ -225,8 +226,8 @@
     row.style.transform = `translate3d(${-shift}px,0,0)`;
     whoCards.forEach((c) => {
       const b = c.getBoundingClientRect(), d = (b.left + b.width / 2 - vw / 2) / vw;
-      c.style.setProperty("--ry", (-d * 32).toFixed(2) + "deg");
-      c.style.setProperty("--tz", (-Math.abs(d) * 140).toFixed(1) + "px");
+      c.style.setProperty("--ry", (-clamp(d, -1, 1) * 18).toFixed(2) + "deg");
+      c.style.setProperty("--sc", (1 - Math.min(1, Math.abs(d)) * 0.08).toFixed(3));
     });
   }
   function sizeWho() { if (vw >= 900 && !still) who.style.height = row.scrollWidth - vw + vh * 1.6 + "px"; else who.style.height = ""; }
@@ -302,13 +303,22 @@
 
   /* ---------------- loop */
   function resize() {
-    vw = innerWidth; vh = innerHeight;
+    vw = innerWidth; vh = innerHeight; dirty = true;
     sizeHero(); sizeJourney(); sizeVeaas(); sizeWho();
   }
+  let lastY = -1, dirty = true;
+  addEventListener("pointermove", () => (dirty = true), { passive: true });
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -100 && r.top < vh + 100; };
   function frame(time) {
     lenis?.raf(time);
-    nav.classList.toggle("solid", scrollY > 40);
-    drawHero(); drawJourney(); spaces.forEach(drawSpace); drawVeaas(); drawPhones(); drawWho(); drawFlags(); drawLits();
+    const y = scrollY;
+    if (y !== lastY || dirty) {
+      lastY = y; dirty = false;
+      nav.classList.toggle("solid", y > 40);
+      if (visible(hero)) drawHero();
+      if (visible(jr)) drawJourney();
+      spaces.forEach(drawSpace); drawVeaas(); drawPhones(); drawWho(); drawFlags(); drawLits();
+    }
     requestAnimationFrame(frame);
   }
   addEventListener("resize", resize);

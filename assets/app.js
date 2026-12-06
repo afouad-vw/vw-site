@@ -56,7 +56,7 @@
     if (s.key === "me") {
       return `<section class="slide s-me" data-key="me" aria-label="My space" ${st}><div class="inner">
         <div class="me-hero">
-          <button class="ring" type="button" data-go="me/profile" aria-label="Profile settings"><span class="orbit"><i style="--c:${C.outloud};left:50%;top:0"></i><i style="--c:${C.tvs};left:100%;top:50%"></i><i style="--c:${C.brickr};left:50%;top:100%"></i><i style="--c:${C.eureka};left:0;top:50%"></i><i style="--c:${C.veaas};left:15%;top:15%"></i></span>LM<span class="ring-tip">Profile settings</span></button>
+          <button class="ring" type="button" data-go="me/profile" aria-label="Profile settings"><span class="orbit"><i style="--c:${C.outloud};left:50%;top:0"></i><i style="--c:${C.tvs};left:100%;top:50%"></i><i style="--c:${C.brickr};left:50%;top:100%"></i><i style="--c:${C.eureka};left:0;top:50%"></i><i style="--c:${C.veaas};left:15%;top:15%"></i></span><span class="face">LM</span><span class="ring-tip">Profile settings</span></button>
           <button class="float" type="button" data-go="me/tickets" style="--c:${T.outloud};left:8%;top:12%"><small>Tickets</small><b>Your seats</b></button>
           <button class="float" type="button" data-go="me/learning" style="--c:${T.tvs};right:6%;top:18%;animation-delay:-2s"><small>Learning</small><b>Your programs</b></button>
           <button class="float" type="button" data-go="me/requests" style="--c:${T.brickr};left:10%;bottom:10%;animation-delay:-4s"><small>Requests</small><b>Your meetings</b></button>
@@ -88,6 +88,7 @@
     let W, H;
     if (w / h > ar) { W = w; H = w / ar; } else { H = h; W = h * ar; }
     Object.assign(pan.style, { width: W + "px", height: H + "px", marginLeft: -W / 2 + "px", marginTop: -H / 2 + "px" });
+    pan.style.setProperty("--k", Math.max(0.45, Math.min(1, (h - 330) / 560)).toFixed(2));
     $$(".co", pan).forEach((b) => { const k = tall ? 1 : 0; b.style.left = b.dataset.x.split(",")[k] + "%"; b.style.top = b.dataset.y.split(",")[k] + "%"; });
   }
 
@@ -103,11 +104,28 @@
     const btn = pager.children[i];
     if (pager.scrollWidth > pager.clientWidth) pager.scrollTo({ left: btn.offsetLeft - (pager.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
   }
+  let glide = 0;
+  const finePtr = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  function stopGlide() { if (glide) { cancelAnimationFrame(glide); glide = 0; track.style.scrollSnapType = ""; } }
   function goSlide(i, smooth = true) {
     i = Math.max(0, Math.min(SLIDES.length - 1, i));
-    track.scrollTo({ left: i * track.clientWidth, behavior: smooth && !still ? "smooth" : "auto" });
     setCur(i);
+    stopGlide();
+    const to = i * track.clientWidth, from = track.scrollLeft, dist = to - from;
+    if (!smooth || still || Math.abs(dist) < 1) { track.scrollLeft = to; morph(); return; }
+    if (!finePtr) { track.scrollTo({ left: to, behavior: "smooth" }); return; }
+    const n = Math.abs(dist) / track.clientWidth, ms = Math.min(1100, 640 + (n - 1) * 130), t0 = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 4);
+    track.style.scrollSnapType = "none";
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / ms);
+      track.scrollLeft = from + dist * ease(t);
+      morph();
+      if (t < 1) glide = requestAnimationFrame(step); else { glide = 0; track.style.scrollSnapType = ""; }
+    };
+    glide = requestAnimationFrame(step);
   }
+  track.addEventListener("pointerdown", stopGlide);
   function morph() {
     const w = track.clientWidth, x = track.scrollLeft;
     slides.forEach((s, i) => {
@@ -119,10 +137,22 @@
   }
   let raf = 0;
   track.addEventListener("scroll", () => {
+    if (glide) return;
     const i = Math.round(track.scrollLeft / track.clientWidth);
     if (i !== cur) setCur(i);
     if (!still) { cancelAnimationFrame(raf); raf = requestAnimationFrame(morph); }
   }, { passive: true });
+  let wheelLock = 0;
+  track.addEventListener("wheel", (e) => {
+    if (!finePtr || app.classList.contains("open")) return;
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+    if (Math.abs(d) < 12) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now < wheelLock) return;
+    wheelLock = now + 700;
+    goSlide(cur + (d > 0 ? 1 : -1));
+  }, { passive: false });
   $("#prev").addEventListener("click", () => goSlide(cur - 1));
   $("#next").addEventListener("click", () => goSlide(cur + 1));
   addEventListener("keydown", (e) => {
