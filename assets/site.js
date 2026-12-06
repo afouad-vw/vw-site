@@ -183,7 +183,7 @@
   const veaas = $("#veaas"), ring = $("#vRing"), els = $$(".v-el", veaas);
   let R = 360;
   function sizeVeaas() {
-    R = vw < 700 ? Math.min(vw * 0.34, 150) : Math.min(vw * 0.32, 430);
+    R = vw < 700 ? Math.min(vw * 0.4, 165) : Math.min(vw * 0.32, 430);
     els.forEach((el, i) => (el.dataset.base = i * 60));
   }
   function drawVeaas() {
@@ -191,7 +191,7 @@
     if (r.bottom < -50 || r.top > vh + 50) return;
     const p = prog(veaas);
     const ang = -p * 330 + 18;
-    ring.style.transform = `translateY(${vw < 700 ? 70 : -10}px) rotateX(${vw < 700 ? -16 : -10}deg) rotateY(${ang}deg)`;
+    ring.style.transform = `translateY(${vw < 700 ? 6 : -10}px) rotateX(${vw < 700 ? -8 : -10}deg) rotateY(${ang}deg)`;
     let best = 0, bestCos = -2;
     els.forEach((el, i) => {
       const w = ((i * 60 + ang) * Math.PI) / 180, c = Math.cos(w);
@@ -230,7 +230,7 @@
       c.style.setProperty("--sc", (1 - Math.min(1, Math.abs(d)) * 0.08).toFixed(3));
     });
   }
-  function sizeWho() { if (!still) who.style.height = row.scrollWidth - vw + vh * (vw < 900 ? 1.3 : 1.6) + "px"; else who.style.height = ""; }
+  function sizeWho() { if (!still) who.style.height = row.scrollWidth - vw + vh * (vw < 900 ? 1.05 : 1.6) + "px"; else who.style.height = ""; }
 
   /* ---------------- flagships: rooms tilt with scroll and pointer */
   const flags = $$(".fl-vis").map((v) => ({ v, frame: $(".fl-frame", v), uis: $$(".fl-ui", v), hover: false, hx: 0, hy: 0 }));
@@ -344,8 +344,13 @@
   bio.addEventListener("click", (e) => { if (e.target === bio) bio.close(); });
 
   /* ---------------- loop */
+  let sized = false;
   function resize() {
-    vw = innerWidth; vh = innerHeight; dirty = true;
+    const sameWidth = innerWidth === vw, small = Math.abs(innerHeight - vh) < 160;
+    vh = innerHeight; dirty = true;
+    if (sized && sameWidth && small && vw < 900) return; // phone address bar: no re-layout, no jumps
+    sized = true;
+    vw = innerWidth;
     sizeHero(); sizeJourney(); sizeVeaas(); sizeWho();
   }
   let lastY = -1, dirty = true;
@@ -364,7 +369,7 @@
     requestAnimationFrame(frame);
   }
   addEventListener("resize", resize);
-  addEventListener("load", sizeWho);
+  addEventListener("load", () => { sizeWho(); dirty = true; });
   resize();
   requestAnimationFrame(frame);
 })();

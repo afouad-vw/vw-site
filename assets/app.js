@@ -12,7 +12,7 @@
 
   /* ------------------------------------------------------------ slides */
   const SLIDES = [
-    { key: "house", short: "House" },
+    { key: "house", short: "Complex" },
     { key: "outloud", short: "Outloud", kick: "01 · Media · Live and digital", line: "Live in the room. Shared on screen.", word: "OUTLOUD",
       dock: [["Live content", "radio", "outloud/live"], ["Digital content", "monitor-play", "outloud/digital"], ["Blogs", "book-open", "outloud/blogs"]] },
     { key: "tvs", short: "TVS", kick: "02 · Education · Practical and dynamic", line: "Learn it in practice. Lead it in motion.", word: "TVS",
@@ -46,11 +46,11 @@
   function slideHTML(s) {
     const st = `style="--c:${C[s.key]};--t:${T[s.key]}"`;
     if (s.key === "house") {
-      return `<section class="slide s-house" data-key="house" aria-label="The house" ${st}><div class="inner">
+      return `<section class="slide s-house" data-key="house" aria-label="The complex" ${st}><div class="inner">
         <div class="pan" id="pan"><picture><source media="(max-aspect-ratio: 1/1)" srcset="${A}complex-tall.webp"><img src="${A}complex-wide.webp" alt="The VentureWeavers complex at blue hour"></picture>
         ${CALLOUTS.map(([k, n, name, kick, x, y, lh, lhm, side], i) => `<button class="co co-${side} ${k === "veaas" ? "co-v" : ""}" type="button" data-slide="${k}" data-x="${x}" data-y="${y}" style="--c:${T[k]};--i:${i};--lhd:${Math.round(78 * lh)}px;--lhm:${Math.round(64 * lhm)}px" aria-label="${name}"><span class="co-line"></span><span class="co-pin"></span><span class="co-tag"><span class="co-n">${n}</span><span class="co-t"><b>${k === "tvs" ? '<span class="full">The Venture School</span><span class="short">TVS</span>' : name}</b><small>${kick}</small></span></span></button>`).join("")}
         </div><div class="vig"></div>
-        <div class="h-foot"><img src="${A}brand/logo-on-dark.svg" alt="VentureWeavers"><p>Four spaces and one service. Tap a building to step inside.</p></div>
+        <div class="h-foot"><img src="${A}brand/logo-on-dark.svg" alt="VentureWeavers"><p>Four pillars and one service. Tap a building to step inside.</p></div>
       </div></section>`;
     }
     if (s.key === "me") {
@@ -410,7 +410,7 @@
         <button class="b b-t b-lg" type="submit">Save changes</button></form></div>` }),
 
     /* ---------------- top bar */
-    home: () => ({ space: "house", title: "Home", icon: "house", sub: "What's next for you and what's new across the house.", html: `
+    home: () => ({ space: "house", title: "Home", icon: "house", sub: "What's next for you and what's new across the complex.", html: `
       <h2 style="font-size:26px">Good evening, Laila</h2>
       <div class="tiles">
         <button type="button" class="tile" data-go="outloud/event"><div class="ban"><img src="${A}photos/round.webp" alt=""></div><div><b>Open Floor · Show 02</b><span>Coming soon · Date TBA</span></div></button>
@@ -418,7 +418,7 @@
         <button type="button" class="tile" data-go="me/requests"><div class="ban"><img src="${A}photos/room.webp" alt=""></div><div><b>BRICKR meeting</b><span>Tue 8 Dec, 11:00 Cairo</span></div></button>
         <button type="button" class="tile" data-go="eureka/quidquo"><div class="ban" style="background:#0A0B0A;display:grid;place-items:center"><img src="${A}products/quidquo.svg" alt="" style="height:28px;width:auto;object-fit:contain"></div><div><b>Eureka · QuidQuo</b><span>Follow the build</span></div></button>
       </div>
-      <div class="card"><h3>New across the house</h3><div class="list">
+      <div class="card"><h3>New across the complex</h3><div class="list">
         ${li("book-open", "New VW Notes: What we learned running Open Floor", "Outloud · Blogs", go("outloud/post", "Read"))}
         ${li("flask-conical", "Handlr moved to Design", "Eureka · Build log", go("eureka/handlr", "See"))}
         ${li("building-2", "VEaaS: build an ecosystem with us", "For organisations", go("veaas/overview", "Open"))}

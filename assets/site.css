@@ -272,7 +272,7 @@ section h2 + .lede { margin-top: 18px; }
 @media (max-width: 899px) {
   .who { height: auto; padding: 110px 0 90px; }
   .who .pin { position: static; height: auto; overflow: visible; gap: 30px; }
-  .who-row { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; transform: none !important; }
+  .who-row { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; }
   .who-row article { width: min(78vw, 320px); flex: none; scroll-snap-align: center; }
 }
 
@@ -472,3 +472,26 @@ section h2 + .lede { margin-top: 18px; }
 .cl-in2 h2 { font-size: clamp(40px, 6vw, 70px); }
 .still .closing { height: auto; }
 .still .cl-pin { position: relative; }
+
+/* ---- v5: VEaaS on phones, like desktop: the ring passes in front of the lower part of the building */
+@media (max-width: 700px) {
+  .veaas .pin { padding-top: 78px; }
+  .v-head { gap: 4px; }
+  .v-head h2 { font-size: 46px; }
+  .v-head p { font-size: 13.5px; }
+  .v-3d { margin-bottom: 0; }
+  .v-bld { width: 64vw; transform: translateY(-18px) translateZ(0); }
+  .v-floor { width: 92vw; transform: rotateX(78deg) translateZ(-70px); }
+  .v-el { width: 116px; left: -58px; top: -40px; padding: 9px 10px; gap: 2px; }
+  .v-el small { display: none; }
+  .v-el b { font-size: 13px; line-height: 1.15; }
+  .v-el svg { width: 16px; height: 16px; margin-bottom: 2px; }
+  .v-el em { font-size: 8px; margin-top: 3px; }
+  .v-hint { position: relative; bottom: auto; margin: 0 0 28px; font-size: 13px; }
+}
+/* who it's for: vertical swipes always scroll the page */
+.who-row, .who-row article { touch-action: pan-y; }
+@media (max-width: 700px) {
+  .v-bld { filter: none; }
+  .v-3d::before { content: ""; position: absolute; left: 50%; top: 50%; width: 80vw; height: 60vw; transform: translate(-50%, -62%); border-radius: 50%; background: radial-gradient(closest-side, rgba(141,191,46,.35), transparent); pointer-events: none; }
+}

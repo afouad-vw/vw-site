@@ -399,3 +399,14 @@ body .preview-badge { left: auto; right: 12px; bottom: 10px; transform: none; fo
 .nav-arrow, .ib { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(11,18,20,.8); }
 .slide > .inner { transform: translate3d(calc(var(--p, 0) * 18%), 0, 0) scale(calc(1 - var(--a, 0) * .1)); backface-visibility: hidden; }
 .track.gliding .s-house .pan img, .track.gliding .bld, .track.gliding .word, .track.gliding .float, .track.gliding .orbit { animation-play-state: paused; }
+
+/* ---- v5 */
+@media (max-width: 899px) {
+  .logo img.ic { height: 16px; }
+  .bld img { inset: 13% 0; height: 74%; }
+}
+/* account button: the coloured ring from My space */
+.me-btn { position: relative; border: 0; padding: 0; background: none; isolation: isolate; }
+.me-btn::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 90deg, #E39B2D, #1F4FA3, #B5532F, #7C5CE0, #29BE9C, #E39B2D); z-index: -2; animation: spin 14s linear infinite reverse; }
+.me-btn::after { content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: linear-gradient(135deg, #2b8a7a, #02686f); box-shadow: 0 0 0 2px #0b1214; z-index: -1; }
+.me-btn.on { box-shadow: 0 0 14px rgba(124,92,224,.45), 0 0 14px rgba(227,155,45,.3); }
