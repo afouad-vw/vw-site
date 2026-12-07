@@ -341,7 +341,7 @@
 
     /* ---------------- VEaaS */
     "veaas/overview": () => ({ space: "veaas", title: "Overview", icon: "layout-grid", sub: "Venture Ecosystem-as-a-Service: a complete, working venture ecosystem, designed for your market or your audience.", html: `
-      <div class="tabset col"><div class="tabs"><button type="button" class="on" data-tab="about">About</button><button type="button" data-tab="six">Six elements</button><button type="button" data-tab="how">How we work</button><button type="button" data-tab="get">What you get</button></div>
+      <div class="tabset col"><div class="tabs"><button type="button" class="on" data-tab="about">About</button><button type="button" data-tab="six">Six pillars</button><button type="button" data-tab="how">How we work</button><button type="button" data-tab="get">What you get</button></div>
       <div data-pane="about" class="on">
         <div class="ban" style="height:220px;border-radius:18px"><img src="${A}photos/wing-veaas.webp" alt=""></div>
         <p class="muted">We don't sell one program or one event. We design and build the whole ecosystem with you, run it alongside your team until it works, then hand it over with the support you need.</p>
@@ -355,7 +355,8 @@
         ${li("megaphone", "Media & outreach", "Shows, content and distribution that put the ecosystem on the map · Outloud")}
         ${li("handshake", "Support", "Curated access to experts, mentors and service providers · BRICKR network")}
         ${li("landmark", "Capital", "Investor access and capital-formation tools · QuidQuo")}
-        ${li("building-2", "Space & community", "A physical home, plus a white-label platform to run every activity and member · BLong")}
+        ${li("building-2", "Space & community", "Desks, offices, halls and the communities that meet there · BLong communities")}
+        ${li("sparkles", "Digital experience", "At the centre: the member app, admin system and AI agents that run every pillar")}
       </div></div>
       <div data-pane="how"><div class="card"><h3>Build. Operate. Transfer. Support.</h3>${steps([["Build", "Strategy, design, processes, platform and team, set up from day one."], ["Operate", "We run it with your team: first cohorts, events, programs and deals."], ["Transfer", "We hand over people, processes and platform, and train your team."], ["Support", "Ongoing advice, platform updates and access to our network."]])}</div>
         <div class="card"><h3>Working together</h3><div class="kv"><div>Build<b>Setup fee · TBA</b></div><div>Operate<b>Monthly fee · TBA</b></div><div>Platform<b>Licence · TBA</b></div><div>Support<b>Package · TBA</b></div></div><p class="muted">Start with a pilot: one cohort, to prove the model before scaling to the full ecosystem.</p></div></div>

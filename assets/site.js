@@ -179,11 +179,11 @@
     el.style.setProperty("--wx", ((0.5 - p) * vw * 0.35 * dir).toFixed(1) + "px");
   }
 
-  /* ---------------- VEaaS: six elements orbit the rotunda */
+  /* ---------------- VEaaS: six pillars orbit the rotunda */
   const veaas = $("#veaas"), ring = $("#vRing"), els = $$(".v-el", veaas);
   let R = 360;
   function sizeVeaas() {
-    R = vw < 700 ? Math.min(vw * 0.4, 165) : Math.min(vw * 0.32, 430);
+    R = vw < 700 ? Math.min(vw * 0.4, 165) : Math.min(vw * 0.27, 360, vh * 0.5);
     els.forEach((el, i) => (el.dataset.base = i * 60));
   }
   function drawVeaas() {
@@ -191,7 +191,7 @@
     if (r.bottom < -50 || r.top > vh + 50) return;
     const p = prog(veaas);
     const ang = -p * 330 + 18;
-    ring.style.transform = `translateY(${vw < 700 ? 6 : -10}px) rotateX(${vw < 700 ? -8 : -10}deg) rotateY(${ang}deg)`;
+    ring.style.transform = `translateY(${vw < 700 ? 6 : -34}px) translateZ(${vw < 700 ? 0 : -110}px) rotateX(${vw < 700 ? -8 : -10}deg) rotateY(${ang}deg)`;
     let best = 0, bestCos = -2;
     els.forEach((el, i) => {
       const w = ((i * 60 + ang) * Math.PI) / 180, c = Math.cos(w);
