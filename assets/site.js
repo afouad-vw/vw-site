@@ -80,101 +80,30 @@
   // Progress of a section passing through the viewport
   const pass = (el) => { const r = el.getBoundingClientRect(); return clamp((vh - r.top) / (vh + r.height)); };
 
-  /* ---------------- hero: the photo lifts into a tilted model with standing signs */
-  const cap2 = $(".h-cap2"), hero = $("#top"), plane = $("#hPlane"), heroImg = $(".h-img img", hero), copy = $(".h-copy"), bbs = $$(".bb", hero);
-  let pW = 0, pH = 0, tall = false, mx = 0, my = 0;
-  function sizeHero() {
-    tall = vw / vh <= 1;
-    const ar = tall ? 1440 / 2580 : 2400 / 1339;
-    if (vw / vh > ar) { pW = vw; pH = vw / ar; } else { pH = vh; pW = vh * ar; }
-    Object.assign(plane.style, { width: pW + "px", height: pH + "px", marginLeft: -pW / 2 + "px", marginTop: -pH / 2 + "px" });
-    bbs.forEach((b) => {
-      const k = tall ? 1 : 0;
-      b.style.left = b.dataset.x.split(",")[k] + "%";
-      b.style.top = b.dataset.y.split(",")[k] + "%";
-    });
-  }
+  /* ---------------- hero: copy gives way, the five forms take the stage and get their labels */
+  const hero = $("#top"), copy = $(".h-copy"), hvis = $(".h-vis"), root = document.documentElement;
   function drawHero() {
-    const p = prog(hero);
-    const t = ease(clamp((p - 0.04) / 0.62));
-    const capB = 78, bbH = tall ? 80 : 120;
-    const room = Math.max(140, vh - capB - bbH - (tall ? cap2.offsetHeight + 40 : 30));
-    const sEnd = Math.min(0.8, (0.92 * vw) / pW, room / (pH * (tall ? 0.8 : 0.72)));
-    const s = lerp(1, sEnd, t);
-    const tyEnd = capB + bbH + (pH * sEnd * (tall ? 0.8 : 0.72)) / 2 - vh / 2;
-    const rx = (tall ? 40 : 50) * t + my * 3 * t;
-    const rz = (tall ? 0 : -7) * t;
-    const ry = mx * 5 * t;
-    const ty = tyEnd * t;
-    plane.style.transform = `translateY(${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
-    plane.style.setProperty("--rad", (28 * t) / s + "px");
-    plane.style.setProperty("--t", t);
-    bbs.forEach((b, i) => {
-      const o = still ? 1 : clamp((t - 0.5 - i * 0.07) / 0.22);
-      b.style.setProperty("--o", o);
-      b.style.setProperty("--pe", o > 0.6 ? "auto" : "none");
-      b.style.setProperty("--lh", (24 + 56 * o) * (+b.dataset.lh || 1) + "px");
-      b.style.transform = `rotateZ(${-rz}deg) rotateY(${-ry}deg) rotateX(${-rx}deg) scale(${(tall ? 0.9 : 1) / s})`;
-      b.style.transformOrigin = "0 0";
-    });
+    const p = prog(hero), t = still ? 0 : ease(clamp((p - 0.05) / 0.5));
+    const wide = vw / vh > 0.9;
+    const box = wide
+      ? { l: lerp(57, 6, t), r: lerp(2, 6, t), tp: lerp(16, 16, t), b: lerp(12, 20, t) }
+      : { l: 3, r: 3, tp: lerp(8, 14, t), b: lerp(56, 20, t) };
+    Object.assign(hvis.style, { left: box.l + "%", right: box.r + "%", top: box.tp + "%", bottom: box.b + "%" });
     const c = clamp(p / 0.22);
     copy.style.opacity = 1 - c;
     copy.style.transform = `translateY(${-70 * c}px)`;
     copy.style.pointerEvents = c > 0.5 ? "none" : "";
-    hero.style.setProperty("--shade", 1 - t);
+    root.style.setProperty("--hero-t", still ? 1 : t.toFixed(3));
     hero.style.setProperty("--cap", clamp((t - 0.72) / 0.28));
-    heroImg.style.animationPlayState = t > 0.02 ? "paused" : "running";
-  }
-  if (fine) hero.addEventListener("pointermove", (e) => { mx = (e.clientX / vw - 0.5) * 2; my = (e.clientY / vh - 0.5) * 2; });
-
-  /* ---------------- journey: a camera moving over the complex */
-  const jr = $("#journey"), jImg = $("#jImg"), jCards = $$(".j-card", jr), jDots = $$(".j-steps i", jr);
-  const STOPS = {
-    wide: [[50, 52, 1.0], [33, 38, 1.7], [67, 36, 1.7], [68, 62, 1.7], [31, 64, 1.7], [50, 50, 1.85]],
-    tall: [[50, 56, 1.0], [22, 49.5, 1.8], [78, 50, 1.8], [79, 63, 1.8], [20, 63, 1.8], [50, 55.5, 1.9]],
-  };
-  let jTall = null, IW = 2400, IH = 1339, jOn = -1;
-  function sizeJourney() {
-    const t = vw / vh <= 1;
-    if (t !== jTall) {
-      jTall = t;
-      jImg.src = t ? "assets/complex-tall.webp" : "assets/complex-wide-hd.webp";
-      [IW, IH] = t ? [1440, 2580] : [3800, 2120];
-      jImg.style.width = IW + "px"; jImg.style.height = IH + "px";
-    }
-  }
-  function drawJourney() {
-    const p = prog(jr), stops = STOPS[jTall ? "tall" : "wide"], n = stops.length;
-    const f = p * (n - 1) * 1.08, i = Math.min(n - 2, Math.floor(f)), fr = clamp(f - i);
-    const e = smooth(clamp((fr - 0.4) / 0.6));
-    const a = stops[i], b = stops[Math.min(n - 1, i + 1)];
-    const cx = lerp(a[0], b[0], e), cy = lerp(a[1], b[1], e), z = lerp(a[2], b[2], e);
-    const c0 = Math.max(vw / IW, vh / IH), S = c0 * z;
-    const fx = vw >= 900 ? 0.62 : 0.5, fy = vw >= 900 ? 0.5 : 0.36;
-    let tx = vw * fx - (cx / 100) * IW * S, ty = vh * fy - (cy / 100) * IH * S;
-    tx = clamp(tx, vw - IW * S, 0); ty = clamp(ty, vh - IH * S, 0);
-    jImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${S})`;
-    const on = f >= n - 1 ? n - 1 : i + (e > 0.5 ? 1 : 0);
-    if (on !== jOn) {
-      jOn = on;
-      jCards.forEach((c, k) => c.classList.toggle("on", k === on));
-      jDots.forEach((d, k) => d.classList.toggle("on", k === on));
-    }
   }
 
-  /* ---------------- spaces: the building flies past and its room opens */
-  const spaces = $$(".sp").map((el) => ({ el, bld: $(".sp-bld", el), room: $(".sp-room", el) }));
-  function drawSpace({ el, bld, room }) {
+  /* ---------------- pillars: copy unfolds while the form turns (the turn happens in the field) */
+  const spaces = $$(".sp");
+  function drawSpace(el) {
     const r = el.getBoundingClientRect();
     if (r.bottom < -50 || r.top > vh + 50) return;
-    const p = still ? 1 : prog(el);
-    const a = ease(clamp(p / 0.4)), b = ease(clamp((p - 0.36) / 0.28));
-    const dir = el.classList.contains("sp-r") ? -1 : 1;
-    bld.style.transform = `translateY(${(1 - a) * 40}px) rotateY(${dir * lerp(-30, 6, a)}deg) rotateX(${lerp(14, 4, a)}deg) scale(${lerp(0.8, 1, a) * (1 + 1.7 * b)})`;
-    bld.style.opacity = 1 - b;
-    room.style.opacity = b;
-    room.style.transform = `translateY(${(1 - b) * 50}px) rotateX(${(1 - b) * 35}deg) scale(${lerp(0.55, 1, b)})`;
-    el.style.setProperty("--m", clamp((p - 0.5) / 0.2));
+    const p = still ? 1 : prog(el), dir = el.classList.contains("sp-r") ? -1 : 1;
+    el.style.setProperty("--m", clamp((p - 0.18) / 0.22));
     el.style.setProperty("--p", p);
     el.style.setProperty("--wx", ((0.5 - p) * vw * 0.35 * dir).toFixed(1) + "px");
   }
@@ -182,8 +111,11 @@
   /* ---------------- VEaaS: six pillars orbit the rotunda */
   const veaas = $("#veaas"), ring = $("#vRing"), els = $$(".v-el", veaas);
   let R = 360;
+  const vcore = $(".v-core");
   function sizeVeaas() {
     R = vw < 700 ? Math.min(vw * 0.4, 165) : Math.min(vw * 0.27, 360, vh * 0.5);
+    const d = Math.round(R * (vw < 700 ? 1.25 : 1.15));
+    Object.assign(vcore.style, { width: d + "px", height: d + "px", marginLeft: -d / 2 + "px", marginTop: -d / 2 + (vw < 700 ? 6 : -34) + "px" });
     els.forEach((el, i) => (el.dataset.base = i * 60));
   }
   function drawVeaas() {
@@ -284,21 +216,6 @@
       $(".fd-ph img", c).style.setProperty("--py", (pass(c) * 30).toFixed(1) + "%");
     });
   }
-  /* step inside: dive into the rotunda, then the invitation */
-  const cl = $("#closing");
-  function drawClosing() {
-    const r = cl.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > vh) return;
-    const p = prog(cl), z = ease(clamp(p / 0.6)), c = ease(clamp((p - 0.42) / 0.3));
-    cl.style.setProperty("--zs", (1 + z * 3.2).toFixed(3));
-    cl.style.setProperty("--zo", (1 - z * 0.88).toFixed(3));
-    cl.style.setProperty("--zb", (z * 6).toFixed(1) + "px");
-    cl.style.setProperty("--gs", (0.3 + z * 0.9).toFixed(3));
-    cl.style.setProperty("--go", (z * 0.9).toFixed(3));
-    cl.style.setProperty("--co", c.toFixed(3));
-    $(".cl-in2", cl).style.pointerEvents = c > 0.5 ? "" : "none";
-  }
-
   function drawLits() {
     lits.forEach(({ el, words }) => {
       const r = el.getBoundingClientRect();
@@ -308,7 +225,16 @@
     });
   }
 
-  /* ---------------- pointer tilt and magnetic buttons */
+  /* ---------------- pointer tilt, glass light and magnetic buttons */
+  if (fine) {
+    document.addEventListener("pointermove", (e) => {
+      const g = e.target.closest?.(".glass, .btn, .bb-card, .v-el");
+      if (!g) return;
+      const b = g.getBoundingClientRect();
+      g.style.setProperty("--gx", (((e.clientX - b.left) / b.width) * 100).toFixed(1) + "%");
+      g.style.setProperty("--gy", (((e.clientY - b.top) / b.height) * 100).toFixed(1) + "%");
+    }, { passive: true });
+  }
   if (fine && !still) {
     $$(".tilt").forEach((el) => {
       el.addEventListener("pointermove", (e) => { const b = el.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5; el.style.transform = `perspective(900px) rotateX(${-y * 7}deg) rotateY(${x * 9}deg) translateZ(6px)`; });
@@ -351,7 +277,7 @@
     if (sized && sameWidth && small && vw < 900) return; // phone address bar: no re-layout, no jumps
     sized = true;
     vw = innerWidth;
-    sizeHero(); sizeJourney(); sizeVeaas(); sizeWho();
+    sizeVeaas(); sizeWho();
   }
   let lastY = -1, dirty = true;
   addEventListener("pointermove", () => (dirty = true), { passive: true });
@@ -363,8 +289,7 @@
       lastY = y; dirty = false;
       nav.classList.toggle("solid", y > 40);
       if (visible(hero)) drawHero();
-      if (visible(jr)) drawJourney();
-      spaces.forEach(drawSpace); drawVeaas(); drawPhones(); drawWho(); drawFlags(); drawLits(); drawFl(); drawTeam(); drawClosing();
+      spaces.forEach(drawSpace); drawVeaas(); drawPhones(); drawWho(); drawFlags(); drawLits(); drawFl(); drawTeam();
     }
     requestAnimationFrame(frame);
   }

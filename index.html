@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VentureWeavers | One complex for MENA's venture ecosystem</title>
+<title>VentureWeavers | Weaving MENA's venture ecosystem together</title>
+<meta name="claude:search" content="Preview of the new VentureWeavers website: one living particle field that takes a form for each pillar (Outloud megaphone, TVS book, BRICKR blocks, Eureka lightbulb, VEaaS sphere), with 3D glass cards and buttons, flagships Open Floor and TVAC, and the founders Ahmed Fouad and Karim Hemdan.">
 <meta name="description" content="Shows, venture education, fractional leadership and a products lab from Ahmed Fouad and Karim Hemdan, plus Venture Ecosystem-as-a-Service for organisations. Cairo, across MENA.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1214">
-<link rel="preload" as="image" href="assets/complex-wide.webp" media="(min-aspect-ratio: 1/1)">
-<link rel="preload" as="image" href="assets/complex-tall.webp" media="(max-aspect-ratio: 1/1)">
 <link rel="stylesheet" href="assets/common.css">
 <link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 
 <!-- ============================================================ nav -->
@@ -21,7 +21,6 @@
   <div class="nav glass" id="nav">
     <a href="#top" class="nav-logo" aria-label="VentureWeavers home"><img src="assets/brand/logo-on-dark.svg" alt="VentureWeavers" width="170" height="12"></a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#journey">The complex</a>
       <a href="#spaces">Pillars</a>
       <a href="#veaas">VEaaS</a>
       <a href="#platform">The platform</a>
@@ -34,46 +33,38 @@
     <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" data-burger><i data-lucide="menu"></i></button>
   </div>
   <div class="nav-sheet glass" id="navSheet" hidden>
-    <a href="#journey">The complex</a><a href="#spaces">Pillars</a><a href="#veaas">VEaaS</a><a href="#platform">The platform</a><a href="#who">Who it's for</a><a href="#flagships">Flagships</a><a href="#team">Who we are</a>
+    <a href="#spaces">Pillars</a><a href="#veaas">VEaaS</a><a href="#platform">The platform</a><a href="#who">Who it's for</a><a href="#flagships">Flagships</a><a href="#team">Who we are</a>
     <a href="app.html" class="btn btn-primary">Sign up</a>
   </div>
 </header>
 
 <main id="main">
 
-<!-- ============================================================ hero: the complex lifts into a 3D model -->
-<section id="top" class="hero scene" data-scene="hero" aria-label="VentureWeavers">
+<!-- ============================================================ hero: all five forms, one field -->
+<section id="top" class="hero scene" data-fs="constellation" aria-label="VentureWeavers">
   <div class="pin">
-    <div class="h-stage">
-      <div class="h-plane" id="hPlane">
-        <div class="h-img">
-          <picture>
-            <source media="(max-aspect-ratio: 1/1)" srcset="assets/complex-tall.webp">
-            <img src="assets/complex-wide.webp" alt="The VentureWeavers complex at blue hour: an amber ribbed hall, blue terraced floors, stacked brick blocks and violet glass domes around a woven-dome rotunda, joined by teal threads" fetchpriority="high">
-          </picture>
-        </div>
-        <a class="bb" data-lh="1.1" href="#space-outloud" style="--c:var(--outloud)" data-x="33,22" data-y="37,49.5"><span class="bb-card"><b>01</b><strong>Outloud</strong><small>Media</small></span><i></i></a>
-        <a class="bb" data-lh="1.1" href="#space-tvs" style="--c:var(--tvs-tint)" data-x="67,78" data-y="35,50"><span class="bb-card"><b>02</b><strong><span class="full">The Venture School</span><span class="short">TVS</span></strong><small>Education</small></span><i></i></a>
-        <a class="bb" data-lh=".55" href="#space-brickr" style="--c:var(--brickr-tint)" data-x="69,79" data-y="62,63"><span class="bb-card"><b>03</b><strong>BRICKR</strong><small>Fractional leadership</small></span><i></i></a>
-        <a class="bb" data-lh=".55" href="#space-eureka" style="--c:var(--eureka-tint)" data-x="31,20" data-y="64,63"><span class="bb-card"><b>04</b><strong>Eureka</strong><small>Products lab</small></span><i></i></a>
-        <a class="bb bb-v" data-lh=".8" href="#veaas" style="--c:var(--veaas-tint)" data-x="50,50" data-y="49,55.5"><span class="bb-card"><b>+</b><strong>VEaaS</strong><small>For organisations</small></span><i></i></a>
-      </div>
+    <div class="h-vis" data-fa></div>
+    <div class="h-labels">
+      <a class="bb" data-anchor="outloud" href="#space-outloud" style="--c:var(--outloud)"><span class="bb-card"><b>01</b><strong>Outloud</strong><small>Media</small></span></a>
+      <a class="bb" data-anchor="tvs" href="#space-tvs" style="--c:var(--tvs-tint)"><span class="bb-card"><b>02</b><strong><span class="full">The Venture School</span><span class="short">TVS</span></strong><small>Education</small></span></a>
+      <a class="bb" data-anchor="brickr" href="#space-brickr" style="--c:var(--brickr-tint)"><span class="bb-card"><b>03</b><strong>BRICKR</strong><small>Fractional leadership</small></span></a>
+      <a class="bb" data-anchor="eureka" href="#space-eureka" style="--c:var(--eureka-tint)"><span class="bb-card"><b>04</b><strong>Eureka</strong><small>Products lab</small></span></a>
+      <a class="bb bb-v" data-anchor="veaas" href="#veaas" style="--c:var(--veaas-tint)"><span class="bb-card"><b>+</b><strong>VEaaS</strong><small>For organisations</small></span></a>
     </div>
-    <div class="h-shade"></div>
     <div class="h-copy">
       <span class="chip glass hero-chip reveal-now"><span class="dots"><i style="--c:var(--outloud)"></i><i style="--c:var(--tvs)"></i><i style="--c:var(--brickr)"></i><i style="--c:var(--eureka)"></i><i style="--c:var(--veaas)"></i></span>Cairo · working across MENA</span>
-      <h1 class="h-title split">One complex for <span>MENA's venture</span> <em class="grad">ecosystem.</em></h1>
+      <h1 class="h-title split">Weaving <span>MENA's venture</span> <em class="grad">ecosystem together.</em></h1>
       <p class="h-sub reveal-now" style="--d:.7s">Hands-on partners for the people building MENA's ventures. We bring operating, investing and advisory experience, knowledge and access to every side of the table, so the ecosystem grows together.</p>
       <div class="h-cta reveal-now" style="--d:.9s">
         <a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a>
-        <a class="btn btn-ghost btn-lg" href="#journey">Walk through the complex</a>
+        <a class="btn btn-ghost btn-lg" href="#spaces">Explore the pillars</a>
       </div>
       <p class="h-note reveal-now" style="--d:1.1s">One account for everything. Sign up with Google, LinkedIn or email.</p>
     </div>
     <div class="h-cap2">
       <p class="eyebrow">Four pillars · one service</p>
-      <h2>Woven into <span class="grad">one complex.</span></h2>
-      <p>Tap a building to step inside.</p>
+      <h2>Every side of venture, <span class="grad">woven together.</span></h2>
+      <p>Each form stands for a pillar. Tap one to step inside.</p>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
   </div>
@@ -93,38 +84,20 @@
 
 <!-- ============================================================ statement lit by scroll -->
 <section class="statement wrap" aria-label="What we do">
-  <p class="lit" data-lit data-teal="woven,complex">Shows on stage, a school for venture, partners who build with you and a lab for our own products. Four pillars and one service for organisations, woven into one complex.</p>
+  <p class="lit" data-lit data-teal="woven,ecosystem">Shows on stage, a school for venture, partners who build with you and a lab for our own products. Four pillars and one service for organisations, woven into one ecosystem.</p>
 </section>
 
-<!-- ============================================================ walk through the complex (pinned camera) -->
-<section id="journey" class="journey scene" data-scene="journey" aria-label="Walk through the complex">
-  <div class="pin">
-    <div class="j-cam"><img src="assets/complex-wide.webp" alt="" class="j-img" id="jImg"></div>
-    <div class="j-vig"></div>
-    <div class="j-head"><p class="eyebrow">Walk through the complex</p><h2>Four pillars and one service. One path through them.</h2></div>
-    <div class="j-cards">
-      <article class="j-card glass" style="--c:#29be9c"><span class="j-k">The way in</span><h3>Create your account</h3><p>One account opens every pillar. Sign up with Google, LinkedIn or email and tell us where you are in the ecosystem.</p><a href="app.html">Join VentureWeavers <i data-lucide="arrow-up-right"></i></a></article>
-      <article class="j-card glass" style="--c:var(--outloud)"><span class="j-k">01 · Media</span><h3>Conversations worth having in public</h3><p>Outloud is our content pillar. Live shows and events bring the ecosystem into one room; episodes, reels, VW Notes and the VW Newsletter carry the conversation further.</p><a href="app.html#s=outloud">Explore content <i data-lucide="arrow-up-right"></i></a></article>
-      <article class="j-card glass" style="--c:var(--tvs-tint)"><span class="j-k">02 · Education</span><h3>Learn it in practice</h3><p>The Venture School is practical, dynamic education for every stakeholder of the ecosystem. Our flagship program, The Venture Asset Class – Beyond Technicalities, is coming soon.</p><a href="app.html#s=tvs">Explore programs <i data-lucide="arrow-up-right"></i></a></article>
-      <article class="j-card glass" style="--c:var(--brickr-tint)"><span class="j-k">03 · Fractional leadership</span><h3>Build it together</h3><p>BRICKR is fractional leadership and mentorship. Experienced partners work inside your venture or portfolio, or mentor you through the decisions that matter, hands-on, not hands-off.</p><a href="app.html#s=brickr">Request a meeting <i data-lucide="arrow-up-right"></i></a></article>
-      <article class="j-card glass" style="--c:var(--eureka-tint)"><span class="j-k">04 · Products lab</span><h3>Products we build in the open</h3><p>Eureka is our products lab. Follow each build and join its waitlist to be first in.</p><div class="j-names"><span>QuidQuo</span><span>Handlr</span><span>BLong</span></div><a href="app.html#s=eureka">See the products <i data-lucide="arrow-up-right"></i></a></article>
-      <article class="j-card glass" style="--c:var(--veaas-tint)"><span class="j-k">At the centre · For organisations</span><h3>Venture Ecosystem-as-a-Service</h3><p>For governments, economic zones, universities, corporates and accelerators: we build a working venture ecosystem with you, run it, then hand it over.</p><a href="#veaas">See how it works <i data-lucide="arrow-down-right"></i></a></article>
-    </div>
-    <div class="j-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  </div>
-</section>
-
-<!-- ============================================================ spaces: building opens into its room -->
+<!-- ============================================================ pillars: each takes its own form -->
 <section id="spaces" class="spaces-intro wrap">
   <p class="eyebrow" data-reveal>Four pillars, worked in depth</p>
   <h2 data-reveal style="--d:1">Every way in to venture, <span class="grad">built from real practice.</span></h2>
-  <p class="lede" data-reveal style="--d:2">Scroll into each building and step inside the room where the work happens.</p>
+  <p class="lede" data-reveal style="--d:2">Every pillar has its own form. Scroll through them to see what each one does and why it exists.</p>
 </section>
 
-<section id="space-outloud" class="sp scene" data-scene="space" style="--c:var(--outloud);--t:#f2b65a">
+<section id="space-outloud" data-fs="outloud" class="sp scene" data-scene="space" style="--c:var(--outloud);--t:#f2b65a">
   <div class="pin">
     <div class="sp-word" aria-hidden="true">OUTLOUD</div>
-    <div class="sp-vis"><img class="sp-room" src="assets/rooms/outloud.webp" alt="Inside Outloud: a modern studio stage with cameras and audience seating" loading="lazy"><img class="sp-bld" src="assets/buildings/outloud.webp" alt="The Outloud hall: an amber ribbed shell with an open stage" loading="lazy"></div>
+    <div class="sp-vis" data-fa><span class="sp-sym glass"><i class="dot"></i>A voice, rippling out to the room</span></div>
     <div class="sp-txt">
       <span class="sp-k"><i class="dot"></i>01 · Media · Live and digital</span>
       <h3>Outloud</h3>
@@ -140,10 +113,10 @@
   </div>
 </section>
 
-<section id="space-tvs" class="sp sp-r scene" data-scene="space" style="--c:var(--tvs);--t:var(--tvs-tint)">
+<section id="space-tvs" data-fs="tvs" class="sp sp-r scene" data-scene="space" style="--c:var(--tvs);--t:var(--tvs-tint)">
   <div class="pin">
     <div class="sp-word" aria-hidden="true">TVS</div>
-    <div class="sp-vis"><img class="sp-room" src="assets/rooms/tvs.webp" alt="Inside The Venture School: a session room with screens and lounge seating" loading="lazy"><img class="sp-bld" src="assets/buildings/tvs.webp" alt="The Venture School: blue terraced glass floors" loading="lazy"></div>
+    <div class="sp-vis" data-fa><span class="sp-sym glass"><i class="dot"></i>Pages opening, one after another</span></div>
     <div class="sp-txt">
       <span class="sp-k"><i class="dot"></i>02 · Education · Practical and dynamic</span>
       <h3>The Venture School</h3>
@@ -159,10 +132,10 @@
   </div>
 </section>
 
-<section id="space-brickr" class="sp scene" data-scene="space" style="--c:var(--brickr);--t:var(--brickr-tint)">
+<section id="space-brickr" data-fs="brickr" class="sp scene" data-scene="space" style="--c:var(--brickr);--t:var(--brickr-tint)">
   <div class="pin">
     <div class="sp-word" aria-hidden="true">BRICKR</div>
-    <div class="sp-vis"><img class="sp-room" src="assets/rooms/brickr.webp" alt="Inside BRICKR: a working room with a long table and a wall of plans" loading="lazy"><img class="sp-bld" src="assets/buildings/brickr.webp" alt="BRICKR: stacked brick blocks with lit windows" loading="lazy"></div>
+    <div class="sp-vis" data-fa><span class="sp-sym glass"><i class="dot"></i>Building, block by block</span></div>
     <div class="sp-txt">
       <span class="sp-k"><i class="dot"></i>03 · Fractional leadership &amp; mentorship</span>
       <h3>BRICKR</h3>
@@ -178,10 +151,10 @@
   </div>
 </section>
 
-<section id="space-eureka" class="sp sp-r scene" data-scene="space" style="--c:var(--eureka);--t:var(--eureka-tint)">
+<section id="space-eureka" data-fs="eureka" class="sp sp-r scene" data-scene="space" style="--c:var(--eureka);--t:var(--eureka-tint)">
   <div class="pin">
     <div class="sp-word" aria-hidden="true">EUREKA</div>
-    <div class="sp-vis"><img class="sp-room" src="assets/rooms/eureka.webp" alt="Inside Eureka: a product lab with screens, a 3D printer and a glowing hologram" loading="lazy"><img class="sp-bld" src="assets/buildings/eureka.webp" alt="Eureka: violet glass domes" loading="lazy"></div>
+    <div class="sp-vis" data-fa><span class="sp-sym glass"><i class="dot"></i>The spark of an idea, lit</span></div>
     <div class="sp-txt">
       <span class="sp-k"><i class="dot"></i>04 · Products lab</span>
       <h3>Eureka</h3>
@@ -197,8 +170,8 @@
   </div>
 </section>
 
-<!-- ============================================================ VEaaS: six pillars orbit the rotunda -->
-<section id="veaas" class="veaas scene" data-scene="veaas" style="--c:var(--veaas);--t:var(--veaas-tint)">
+<!-- ============================================================ VEaaS: six pillars orbit the living sphere -->
+<section id="veaas" data-fs="veaas" class="veaas scene" data-scene="veaas" style="--c:var(--veaas);--t:var(--veaas-tint)">
   <div class="pin">
     <div class="v-head">
       <span class="sp-k"><i class="dot"></i>At the centre · For organisations</span>
@@ -207,7 +180,7 @@
     </div>
     <div class="v-3d">
       <div class="v-floor"></div>
-      <img class="v-bld" src="assets/buildings/veaas.webp" alt="The VEaaS rotunda: a woven dome over a glowing green city model" loading="lazy">
+      <div class="v-core" data-fa></div>
       <div class="v-ring" id="vRing">
         <div class="v-el" data-i="0"><i data-lucide="graduation-cap"></i><b>Education</b><small>Programs, masterclasses and a classroom</small><em>The Venture School</em></div>
         <div class="v-el" data-i="1"><i data-lucide="radar"></i><b>Intelligence</b><small>Ecosystem mapping, market insight and impact dashboards</small><em>VW research</em></div>
@@ -221,33 +194,8 @@
   </div>
 </section>
 
-<section class="v-after wrap" aria-label="How VEaaS works">
-  <div class="v-scopes">
-    <article class="glass tilt" data-reveal><span class="tag">Scope A</span><h3>A complete market</h3><p>An ecosystem for a country, a city or an economic zone: every stakeholder, connected and running.</p><small>For governments, economic zones and development agencies</small></article>
-    <article class="glass tilt" data-reveal style="--d:1"><span class="tag">Scope B</span><h3>A micro-ecosystem</h3><p>An ecosystem for an enabler's cohort: its founders, mentors, investors and partners.</p><small>For universities, corporates, accelerators and funds</small></article>
-  </div>
-
-  <div class="bots" data-reveal>
-    <div class="bots-h"><p class="eyebrow">How we deliver</p><h3>Build. Operate. Transfer. Support.</h3></div>
-    <ol>
-      <li><b>B</b><strong>Build</strong><span>Strategy, design, processes, platform and team, set up from day one</span></li>
-      <li><b>O</b><strong>Operate</strong><span>We run it with your team: first cohorts, events, programs and deals</span></li>
-      <li><b>T</b><strong>Transfer</strong><span>We hand over people, processes and platform, and train your team</span></li>
-      <li><b>S</b><strong>Support</strong><span>Ongoing advice, platform updates and access to our network</span></li>
-    </ol>
-    <div class="own"><span>VentureWeavers leads</span><i></i><span>You lead</span></div>
-  </div>
-
-  <div class="gets">
-    <div><p class="eyebrow" data-reveal>What you get</p><h3 data-reveal style="--d:1">Four things you keep, long after we leave.</h3></div>
-    <ul>
-      <li class="glass" data-reveal><b>01</b><strong>Manual &amp; SOPs</strong><span>How every part of the ecosystem runs, step by step</span></li>
-      <li class="glass" data-reveal style="--d:1"><b>02</b><strong>The digital experience</strong><span>The member app, the admin system and AI agents that run every pillar day to day</span></li>
-      <li class="glass" data-reveal style="--d:2"><b>03</b><strong>Financial plan</strong><span>Budget, revenue model and a path to sustainability</span></li>
-      <li class="glass" data-reveal style="--d:3"><b>04</b><strong>Action plan</strong><span>A phased roadmap with milestones and the numbers to track</span></li>
-    </ul>
-  </div>
-  <div class="v-cta" data-reveal>
+<section class="v-after wrap" aria-label="Start with VEaaS">
+  <div class="v-cta glass" data-reveal>
     <p>Start with a pilot: one cohort, to prove the model before scaling to the full ecosystem.</p>
     <a class="btn btn-lg v-btn magnet" href="app.html#p=veaas/request">Request a meeting <i data-lucide="arrow-right"></i></a>
   </div>
@@ -258,25 +206,20 @@
   <div class="wrap">
     <div class="center">
       <p class="eyebrow" data-reveal>The member platform</p>
-      <h2 data-reveal style="--d:1">One account. <span class="grad">The whole complex.</span></h2>
+      <h2 data-reveal style="--d:1">One account. <span class="grad">Every pillar.</span></h2>
       <p class="lede" data-reveal style="--d:2">No scattered forms or mailing lists. Your VentureWeavers account is your direct line to our shows, programs, partners and products.</p>
     </div>
     <div class="phones" id="phones">
       <div class="phone p-l"><div class="scr scr-space" style="--c:var(--outloud)">
         <div class="ph-top"><img src="assets/brand/vw-icon.png" alt=""><span></span><span></span></div>
         <div class="ph-word">OUTLOUD</div>
-        <img class="ph-bld" src="assets/buildings/outloud.webp" alt="">
+        <img class="ph-bld" src="assets/forms/outloud.webp" alt="">
         <p class="ph-k">01 · Media</p><p class="ph-n">Outloud</p>
         <div class="ph-dock"><span><i data-lucide="radio"></i></span><span><i data-lucide="monitor-play"></i></span><span><i data-lucide="book-open"></i></span></div>
       </div></div>
       <div class="phone p-c"><div class="scr scr-home">
-        <img class="ph-full" src="assets/complex-tall-900.webp" alt="">
+        <img class="ph-full" src="assets/forms/scene-tall.webp" alt="">
         <div class="ph-top"><img src="assets/brand/vw-icon.png" alt=""><span></span><span></span></div>
-        <span class="ph-tag" style="left:20%;top:44%;--c:var(--outloud)">Outloud</span>
-        <span class="ph-tag" style="left:78%;top:44%;--c:var(--tvs-tint)">TVS</span>
-        <span class="ph-tag" style="left:50%;top:50%;--c:var(--veaas-tint)">VEaaS</span>
-        <span class="ph-tag" style="left:21%;top:58%;--c:var(--eureka-tint)">Eureka</span>
-        <span class="ph-tag" style="left:79%;top:58%;--c:var(--brickr-tint)">BRICKR</span>
       </div></div>
       <div class="phone p-r"><div class="scr scr-panel">
         <div class="ph-sheet">
@@ -294,7 +237,7 @@
     <ol class="steps">
       <li class="glass tilt" data-reveal><span class="st-i"><i data-lucide="user-plus"></i></span><b>01</b><h3>Create your account</h3><p>Sign up with Google, LinkedIn or email, then tell us your role in the ecosystem and what you're building. It takes about two minutes.</p></li>
       <li class="glass tilt" data-reveal style="--d:1"><span class="st-i"><i data-lucide="sparkles"></i></span><b>02</b><h3>Step into every pillar</h3><p>Book Outloud shows, apply to TVS programs, request a BRICKR meeting and join a Eureka product waitlist, all from one place.</p></li>
-      <li class="glass tilt" data-reveal style="--d:2"><span class="st-i"><i data-lucide="message-square"></i></span><b>03</b><h3>Stay close to the complex</h3><p>Message the team, read VW Notes, open the library and share your own business news.</p></li>
+      <li class="glass tilt" data-reveal style="--d:2"><span class="st-i"><i data-lucide="message-square"></i></span><b>03</b><h3>Stay close to the team</h3><p>Message the team, read VW Notes, open the library and share your own business news.</p></li>
     </ol>
     <ul class="feats" data-reveal aria-label="Inside your account">
       <li><i data-lucide="calendar-check"></i>Book shows</li><li><i data-lucide="graduation-cap"></i>Apply to programs</li><li><i data-lucide="users"></i>Meet the partners</li><li><i data-lucide="flask-conical"></i>Eureka waitlists</li><li><i data-lucide="radio"></i>Live mode at shows</li><li><i data-lucide="book-open"></i>VW Notes</li><li><i data-lucide="library"></i>Library</li><li><i data-lucide="message-square"></i>Message the team</li><li><i data-lucide="megaphone"></i>Share your news</li>
@@ -403,19 +346,13 @@
   </div>
 </section>
 
-<!-- ============================================================ closing: the camera dives into the rotunda -->
-<section class="closing" id="closing">
-  <div class="cl-pin">
-    <div class="cl-bg"><picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/complex-tall.webp"><img src="assets/complex-wide.webp" alt="" loading="lazy"></picture></div>
-    <div class="cl-glow"></div>
-    <div class="cl-in2">
-      <div class="weave" aria-hidden="true"><span></span><span></span><span></span><img src="assets/brand/vw-icon.png" alt=""></div>
-      <h2>Step inside <span class="grad">the complex.</span></h2>
-      <p>Join founders, investors and builders across MENA. One account opens Outloud shows, TVS programs, meetings with the partners, the Eureka product waitlists, VW Notes and the library.</p>
-      <div class="cl-cta"><a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a><a class="btn btn-ghost btn-lg" href="app.html#p=brickr/fractional">Request a meeting</a></div>
-      <p class="cl-in">Already a member? <a href="app.html">Sign in</a></p>
-    </div>
-  </div>
+<!-- ============================================================ closing: the five forms gather again -->
+<section class="closing" id="closing" data-fs="constellation">
+  <div class="cl-vis" data-fa></div>
+  <h2>Step into <span class="grad">the ecosystem.</span></h2>
+  <p>Join founders, investors and builders across MENA. One account opens Outloud shows, TVS programs, meetings with the partners, the Eureka product waitlists, VW Notes and the library.</p>
+  <div class="cl-cta"><a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a><a class="btn btn-ghost btn-lg" href="app.html#p=brickr/fractional">Request a meeting</a></div>
+  <p class="cl-in">Already a member? <a href="app.html">Sign in</a></p>
 </section>
 </main>
 
@@ -435,5 +372,6 @@
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/vendor/lucide.min.js"></script>
 <script src="assets/site.js"></script>
+<script type="module" src="assets/field.js"></script>
 </body>
 </html>
