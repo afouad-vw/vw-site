@@ -45,7 +45,7 @@
   // Smooth scrolling
   let lenis = null;
   if (!still && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.85, touchMultiplier: 1.1, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1, touchMultiplier: 1.15, smoothWheel: true });
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="#"]');
@@ -80,27 +80,9 @@
   // Progress of a section passing through the viewport
   const pass = (el) => { const r = el.getBoundingClientRect(); return clamp((vh - r.top) / (vh + r.height)); };
 
-  /* ---------------- hero: one form becomes each pillar; the caption, chips and headline colour follow */
+  /* ---------------- hero: the woven mark lives in the particle field (field.js) */
   const hero = $("#top");
-  const NOW = {
-    outloud: ["01 · Outloud · Media", "Conversations worth having in public.", "#e39b2d"],
-    tvs: ["02 · The Venture School · Education", "Learn it in practice. Lead it in motion.", "#8aaef0"],
-    brickr: ["03 · BRICKR · Fractional leadership", "We don't consult and leave. We build together.", "#e8896a"],
-    eureka: ["04 · Eureka · Products lab", "Products we build in the open.", "#b4a2f5"],
-    veaas: ["+ · VEaaS · For organisations", "Venture ecosystems, built, run and handed over.", "#b4dd5e"],
-  };
-  const chips = $$(".h2-chips button"), nowK = $("#hNowK"), nowT = $("#hNowT"), nowBox = $(".h2-now");
-  addEventListener("vw:form", (e) => {
-    const { name, dwell } = e.detail, n = NOW[name];
-    if (!n) return;
-    nowBox.classList.remove("in"); void nowBox.offsetWidth;
-    nowK.textContent = n[0]; nowT.textContent = n[1]; nowBox.classList.add("in");
-    hero.style.setProperty("--pc", n[2]);
-    hero.style.setProperty("--dwell", (dwell + 1500) / 1000 + "s");
-    chips.forEach((c) => { const on = c.dataset.form === name; c.setAttribute("aria-selected", String(on)); c.classList.remove("run"); if (on) { void c.offsetWidth; c.classList.add("run"); } });
-  });
-  chips.forEach((c) => c.addEventListener("click", () => window.VWField?.pick(c.dataset.form)));
-  function drawHero() {}
+  function drawHero() { hero.style.setProperty("--hp", clamp(-hero.getBoundingClientRect().top / vh).toFixed(3)); }
 
   /* ---------------- pillars: copy unfolds while the form turns (the turn happens in the field) */
   const spaces = $$(".sp");
@@ -108,7 +90,7 @@
     const r = el.getBoundingClientRect();
     if (r.bottom < -50 || r.top > vh + 50) return;
     const p = still ? 1 : prog(el), dir = el.classList.contains("sp-r") ? -1 : 1;
-    el.style.setProperty("--m", clamp((p - 0.18) / 0.22));
+    el.style.setProperty("--m", clamp((p + 0.12) / 0.4));
     el.style.setProperty("--p", p);
     el.style.setProperty("--wx", ((0.5 - p) * vw * 0.35 * dir).toFixed(1) + "px");
   }

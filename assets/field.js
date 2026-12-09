@@ -10,8 +10,8 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true,
 catch (e) { document.documentElement.classList.add("no-gl"); throw e; }
 renderer.setClearColor(0x000000, 0);
 const small = Math.min(innerWidth, innerHeight) < 700;
-renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.6 : 2));
-const N = small ? 15000 : 26000;
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+const N = small ? 15000 : 24000;
 const scene = new THREE.Scene();
 const D = 8, FOV = 36;
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
@@ -86,6 +86,7 @@ function bulb(n) {
   for (let i = 0; i < spark; i++) { const d = new THREE.Vector3().randomDirection(), r = Math.pow(Math.random(), 2.2) * 0.42; o.push([d.x * r, 0.42 + d.y * r, d.z * r]); }
   return { pts: o, spark };
 }
+function threadLine(n) { const o = []; for (let i = 0; i < n; i++) { const x = (i / n) * 14 - 7; o.push([x, Math.sin(x * 0.9) * 0.18 + rnd(-.03, .03), rnd(-.04, .04)]); } return o; }
 function ambient(n) { const o = []; for (let i = 0; i < n; i++) o.push([rnd(-9, 9), rnd(-5.5, 5.5), rnd(-7, -1.5)]); return o; }
 
 /* ---------------- states: per point local position, centre, effects and look */
@@ -97,8 +98,9 @@ const PAL = {
   brickr:  ["#FFB892", "#D2552E", "#5A1F3A"],
   eureka:  ["#ECE2FF", "#9572F2", "#3A1E9A"],
   thread:  ["#A8F7E0", "#29BE9C", "#0B5E5A"],
+  mint:    ["#FFFFFF", "#DCF1DD", "#4E9C8E"],
 };
-const PAL_I = { veaas: 0, outloud: 1, tvs: 2, brickr: 3, eureka: 4, thread: 5 };
+const PAL_I = { veaas: 0, outloud: 1, tvs: 2, brickr: 3, eureka: 4, thread: 5, mint: 6 };
 const FORM = {
   veaas:   { make: (n) => sphere(n, 1.5), fx: [1, 0, 0, 0.3], tilt: 0 },
   outloud: { make: ripple, fx: [0.06, 1, 0, -0.55], tilt: 0.12 },
@@ -119,14 +121,54 @@ function writeForm(S, start, name, n, centre, scale, spinOverride) {
 }
 const ANCH = { wide: { outloud: [-2.55, 1.2], tvs: [2.55, 1.2], brickr: [2.55, -1.25], eureka: [-2.55, -1.25] },
                tall: { outloud: [-1.25, 2.35], tvs: [1.25, 2.35], brickr: [1.25, -2.35], eureka: [-1.25, -2.35] } };
-const BOX = { single: [4.3, 4.3], constellation: { wide: [6.8, 4.1], tall: [4.1, 6.3] } };
+const BOX = { logo: [6.3, 2.05], thread: [6.3, 2.05], lockup: [6.7, 2.6], single: [4.3, 4.3], constellation: { wide: [6.8, 4.1], tall: [4.1, 6.3] } };
 let tall = innerWidth / innerHeight < 0.9;
 const cache = {};
+/* the VentureWeavers logo, read from its own artwork: the mark (four loops, one per pillar colour) and the full lockup */
+const LOGO = { icon: null, word: null };
+function sampleImage(img, crop, w) {
+  const h = Math.round(w * crop[3] / crop[2]), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.drawImage(img, crop[0], crop[1], crop[2], crop[3], 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, px = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 140) px.push([x / w, y / h]);
+  return { px, ar: w / h };
+}
+(async () => {
+  try {
+    const svg = await (await fetch("assets/brand/logo-on-dark.svg")).text();
+    const img = new Image(); img.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); await img.decode();
+    const W = img.naturalWidth || 298.51, H = img.naturalHeight || 20.95, k = W / 298.51;
+    const big = document.createElement("canvas"); big.width = 4800; big.height = Math.round(4800 * H / W);
+    big.getContext("2d").drawImage(img, 0, 0, big.width, big.height);
+    const s = big.width / 298.51;
+    LOGO.icon = sampleImage(big, [0, 0, 71.5 * s, big.height], 900);
+    LOGO.word = sampleImage(big, [75 * s, 0, 223.6 * s, big.height], 1600);
+    if (cur === "logo" || cur === "lockup" || cur === "ambient") { const c = cur; cur = null; go(c); }
+    void k;
+  } catch (e) { /* the page keeps the quiet field */ }
+})();
+function writeLogo(S, start, n, src, cx, cy, width, palFor, shimmer) {
+  const { px, ar } = src, height = width / ar;
+  for (let i = 0; i < n; i++) {
+    const p = px[(Math.random() * px.length) | 0], j = start + i;
+    const u = p[0] + (Math.random() - 0.5) / 900, v = p[1] + (Math.random() - 0.5) / 300;
+    S.C.set([cx + (u - 0.5) * width, cy + (0.5 - v) * height, (Math.random() - 0.5) * 0.12], j * 3);
+    S.L.set([0, 0, 0], j * 3); S.F.set([0.03, 1, 0, 0], j * 4);
+    S.M.set([0, palFor(u), shimmer ? 2 + u * 0.32 : 0.25, 0.7], j * 4);
+  }
+}
 function build(name) {
   const key = name === "constellation" ? name + (tall ? "-t" : "-w") : name;
   if (cache[key]) return cache[key];
   const S = { L: new Float32Array(N * 3), C: new Float32Array(N * 3), F: new Float32Array(N * 4), M: new Float32Array(N * 4) };
+  if (name === "logo" || name === "lockup") {
+    if (!LOGO.icon) return null;
+    if (name === "logo") writeLogo(S, 0, N, LOGO.icon, 0, 0, 6.2, () => PAL_I.thread, true);
+    else { const nI = Math.round(N * 0.58); writeLogo(S, 0, nI, LOGO.icon, 0, 0.62, 3.9, () => PAL_I.thread, true); writeLogo(S, nI, N - nI, LOGO.word, 0, -0.78, 6.3, () => PAL_I.mint, false); }
+    return (cache[key] = S);
+  }
   if (FORM[name]) writeForm(S, 0, name, N, [0, 0, 0], 1);
+  else if (name === "thread") threadLine(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0.03, 1, 0, 0], i * 4); S.M.set([0, PAL_I.thread, 2 + (i / N) * 0.32, 0.7], i * 4); });
   else if (name === "constellation") {
     const A = ANCH[tall ? "tall" : "wide"], nS = Math.round(N * 0.3), nP = Math.round(N * 0.155), sc = 0.38;
     writeForm(S, 0, "veaas", nS, [0, 0, 0], 0.66);
@@ -145,7 +187,7 @@ function build(name) {
       at += cnt;
     });
   } else { // ambient field
-    ambient(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0, 0, 0, 0], i * 4); S.M.set([0, i % 6, 0, 0.6], i * 4); });
+    ambient(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0, 0, 0, 0], i * 4); S.M.set([0, i % 5, 0, 0.6], i * 4); });
   }
   return (cache[key] = S);
 }
@@ -164,7 +206,7 @@ const pal = (i) => Object.values(PAL).map((p) => new THREE.Color(p[i]));
 const U = {
   uTime: { value: 0 }, uMix: { value: 1 }, uPx: { value: renderer.getPixelRatio() }, uSize: { value: 1 },
   uScatter: { value: 0 }, uDim: { value: 1 }, uFocus: { value: -1 },
-  uPointer: { value: new THREE.Vector3(99, 99, 99) }, uPointerOn: { value: 0 },
+  uPointer: { value: new THREE.Vector3(99, 99, 99) }, uPointerOn: { value: 0 }, uTap: { value: new THREE.Vector3(99, 99, 0) }, uTapT: { value: 9 },
   uHot: { value: pal(0) }, uMid: { value: pal(1) }, uCold: { value: pal(2) },
 };
 const NOISE = `vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
@@ -173,8 +215,8 @@ const mat = new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `${NOISE}
     attribute vec3 aC, bL, bC; attribute vec4 aF, aM, bF, bM; attribute float aR;
-    uniform float uTime, uMix, uPx, uSize, uScatter, uPointerOn, uFocus; uniform vec3 uPointer;
-    uniform vec3 uHot[6], uMid[6], uCold[6];
+    uniform float uTime, uMix, uPx, uSize, uScatter, uPointerOn, uFocus, uTapT; uniform vec3 uPointer, uTap;
+    uniform vec3 uHot[7], uMid[7], uCold[7];
     varying vec3 vCol; varying float vA;
     vec3 shade(float pal, float h){ int i = int(pal + .5); vec3 c = h < .5 ? mix(uCold[i], uMid[i], h * 2.) : mix(uMid[i], uHot[i], min(1., (h - .5) * 2.)); return c; }
     void main(){
@@ -192,17 +234,23 @@ const mat = new THREE.ShaderMaterial({
       float ct = cos(tilt), st = sin(tilt); ln = vec3(ln.x, ct * ln.y - st * ln.z, st * ln.y + ct * ln.z);
       vec3 p = C + ln * s;
       float burst = sin(m * 3.14159);
-      p += normalize(p + vec3(.001)) * (burst * (.2 + aR * .6) + uScatter * (aR - .2));
+      p += normalize(p + vec3(.001)) * (burst * (.08 + aR * .32) + uScatter * (aR - .2));
+      float flat_ = step(length(L), .0001);
+      p.y += sin(C.x * 1.25 - uTime * 1.5) * .07 * F.y * flat_;
+      p.z += cos(C.x * 1.05 - uTime * 1.1) * .16 * F.y * flat_;
       if (F.x + F.y + F.z == 0. && thread == 0.) { p += vec3(sin(uTime * .1 + aR * 40.), cos(uTime * .08 + aR * 30.), 0.) * .25; }
       vec4 wp = modelMatrix * vec4(p, 1.);
       vec3 dv = wp.xyz - uPointer; float d = length(dv);
       wp.xyz += normalize(dv + vec3(.0001)) * .42 * exp(-d * d * 2.2) * uPointerOn;
+      vec2 tv = wp.xy - uTap.xy; float td = length(tv);
+      float ring = exp(-pow((td - uTapT * 3.2) * 2.4, 2.)) * exp(-uTapT * 1.3);
+      wp.xy += normalize(tv + vec2(.0001)) * ring * .38; wp.z += ring * .5;
       vec4 mv = viewMatrix * wp;
       vec3 vn = normalize(normalMatrix * dir); float rim = 1. - abs(vn.z);
       float heat = .3 + n * .4 * F.x + rim * .7 * min(1., F.x * 2.) + (wave * .5 + .5) * .75 * F.y + .25 * F.y + (fl * .2 + (ln.y + .5) * .3) * F.z + glow * .9 + exp(-d * d * 2.2) * uPointerOn * .4;
       heat += (F.x < .2 && F.y == 0. && F.z == 0.) ? rim * .35 + (ln.y + 1.4) * .12 : 0.;
-      if (thread > 0. || mix(aM.y, bM.y, m) > 4.5) heat = .35 + .9 * pow(.5 + .5 * sin(thread * 14. - uTime * 3.), 8.);
-      heat = clamp(heat, 0., 1.15);
+      if (thread > 0. || (mix(aM.y, bM.y, m) > 4.5 && mix(aM.y, bM.y, m) < 5.5)) heat = .35 + .9 * pow(.5 + .5 * sin(thread * 14. - uTime * 3.), 8.);
+      heat = clamp(heat + ring * .8, 0., 1.15);
       vCol = mix(shade(aM.y, heat), shade(bM.y, heat), m) * (.55 + heat * .6);
       float foc = uFocus < 0. ? 1. : (abs(mix(aM.y, bM.y, m) - uFocus) < .5 ? 1.25 : .22);
       vA = (.62 + .38 * min(1., s * 1.6)) * foc;
@@ -221,6 +269,7 @@ function go(name) {
   if (name === cur) { pending = null; return; }
   if (cur && U.uMix.value < 1) { pending = name; return; }
   const S = build(name);
+  if (!S) { if (!cur) go("ambient"); return; }
   if (!cur) { load(A, S); load(B, S); U.uMix.value = 1; }
   else { A.L.array.set(B.L.array); A.C.array.set(B.C.array); A.F.array.set(B.F.array); A.M.array.set(B.M.array); Object.values(A).forEach((a) => (a.needsUpdate = true)); load(B, S); U.uMix.value = still ? 1 : 0; }
   cur = name; pending = null;
@@ -229,7 +278,7 @@ function go(name) {
 const sections = () => Array.from(document.querySelectorAll("[data-fs]"));
 let secs = sections();
 function active() {
-  const mid = innerHeight * 0.5;
+  const mid = innerHeight * 0.58;
   for (const el of secs) { const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom >= mid) return el; }
   return null;
 }
@@ -238,7 +287,7 @@ function boxToWorld(r, name) {
   const hh = halfH(), hw = hh * camera.aspect, vw = innerWidth, vh = innerHeight;
   const x = ((r.left + r.width / 2) / vw - 0.5) * 2 * hw, y = -((r.top + r.height / 2) / vh - 0.5) * 2 * hh;
   const ww = (r.width / vw) * 2 * hw, wh = (r.height / vh) * 2 * hh;
-  const box = name === "constellation" ? BOX.constellation[tall ? "tall" : "wide"] : BOX.single;
+  const box = name === "constellation" ? BOX.constellation[tall ? "tall" : "wide"] : BOX[name] || BOX.single;
   return { x, y, s: Math.min(ww / box[0], wh / box[1]) };
 }
 const T = { x: 0, y: 0, s: 1, ry: 0, dim: 1 }, NOW = { x: 0, y: 0, s: 1, ry: 0, dim: 1 };
@@ -261,7 +310,7 @@ function target() {
   const seen = Math.max(0, Math.min(1, (Math.min(innerHeight, br.bottom) - Math.max(0, br.top)) / Math.max(1, br.height)));
   const r = el.getBoundingClientRect(), len = r.height - innerHeight;
   prog = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5;
-  const turn = name === "tvs" || name === "brickr" ? (prog - 0.5) * 0.9 : 0;
+  const turn = FORM[name] && name !== "veaas" ? (prog - 0.5) * 1.3 : 0;
   Object.assign(T, { x: w.x, y: w.y, s: w.s, ry: turn, dim: Math.pow(seen, 1.6) });
 }
 
@@ -289,6 +338,12 @@ labels.forEach((l) => {
 /* pointer pushes the dots */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
 let pointerOn = 0, px = 0, py = 0;
+addEventListener("pointerdown", (e) => {
+  if (!e.target.closest?.("[data-tap]") || e.target.closest("a, button")) return;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (ray.ray.intersectPlane(plane, hit)) { U.uTap.value.copy(hit); U.uTapT.value = 0; }
+}, { passive: true });
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse") return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -309,18 +364,21 @@ addEventListener("resize", resize); resize();
 /* ---------------- loop */
 const clock = new THREE.Clock();
 let lastY = scrollY, vel = 0;
+{ const S0 = build("thread"); load(A, S0); load(B, S0); cur = "thread"; U.uMix.value = 1; }
 target(); NOW.x = T.x; NOW.y = T.y; NOW.s = T.s;
 renderer.setAnimationLoop(() => {
   if (document.hidden) return;
   const dt = Math.min(clock.getDelta(), 0.05);
   U.uTime.value += dt * (still ? 0.15 : 1);
+  U.uTapT.value = Math.min(9, U.uTapT.value + dt);
   target();
   if (cycling && !still && U.uMix.value >= 1 && !pending && performance.now() - lastCycle > DWELL) setCi(ci + 1);
-  if (U.uMix.value < 1) { U.uMix.value = Math.min(1, U.uMix.value + dt / 1.5); if (U.uMix.value >= 1 && pending) { const p = pending; pending = null; go(p); } }
+  if (U.uMix.value < 1) { U.uMix.value = Math.min(1, U.uMix.value + dt / 1.05); if (U.uMix.value >= 1 && pending) { const p = pending; pending = null; go(p); } }
   const y = scrollY; vel += (Math.abs(y - lastY) / Math.max(dt, 0.001) - vel) * 0.12; lastY = y;
-  U.uScatter.value = still ? 0 : Math.min(0.45, vel * 0.00028);
-  const k = Math.min(1, dt * (still ? 20 : 6));
-  for (const key of ["x", "y", "s", "ry", "dim"]) NOW[key] += (T[key] - NOW[key]) * k;
+  U.uScatter.value = still ? 0 : Math.min(0.28, vel * 0.00018);
+  const k = Math.min(1, dt * (still ? 20 : 7)), kp = Math.min(1, dt * 16);
+  NOW.x += (T.x - NOW.x) * kp; NOW.y += (T.y - NOW.y) * kp;
+  for (const key of ["s", "ry", "dim"]) NOW[key] += (T[key] - NOW[key]) * k;
   holder.position.set(NOW.x, NOW.y, 0);
   holder.scale.setScalar(NOW.s);
   holder.rotation.y = NOW.ry + (still ? 0 : Math.sin(U.uTime.value * 0.16) * 0.12) + px * 0.12;
