@@ -86,8 +86,13 @@ function bulb(n) {
   for (let i = 0; i < spark; i++) { const d = new THREE.Vector3().randomDirection(), r = Math.pow(Math.random(), 2.2) * 0.42; o.push([d.x * r, 0.42 + d.y * r, d.z * r]); }
   return { pts: o, spark };
 }
-function threadLine(n) { const o = []; for (let i = 0; i < n; i++) { const x = (i / n) * 14 - 7; o.push([x, Math.sin(x * 0.9) * 0.18 + rnd(-.03, .03), rnd(-.04, .04)]); } return o; }
-function ambient(n) { const o = []; for (let i = 0; i < n; i++) o.push([rnd(-9, 9), rnd(-5.5, 5.5), rnd(-7, -1.5)]); return o; }
+function threadLine(n) {
+  const o = [];
+  for (let i = 0; i < n; i++) { const k = i % 3, x = ((i / n) * 14 - 7), a = x * 1.15 + k * 2.094;
+    o.push([x, Math.sin(a) * 0.32 + rnd(-.025, .025), Math.cos(a) * 0.32 + rnd(-.025, .025)]); }
+  return o;
+}
+function ambient(n) { const o = []; for (let i = 0; i < n; i++) { const r = Math.pow(Math.random(), 0.6); const d = new THREE.Vector3().randomDirection(); o.push([d.x * r * 5.2, d.y * r * 2.9, d.z * r * 2.2 - 0.6]); } return o; }
 
 /* ---------------- states: per point local position, centre, effects and look */
 // F = noise, ripple, flutter, spin   M = tilt, palette, glow, scale
@@ -121,7 +126,7 @@ function writeForm(S, start, name, n, centre, scale, spinOverride) {
 }
 const ANCH = { wide: { outloud: [-2.55, 1.2], tvs: [2.55, 1.2], brickr: [2.55, -1.25], eureka: [-2.55, -1.25] },
                tall: { outloud: [-1.25, 2.35], tvs: [1.25, 2.35], brickr: [1.25, -2.35], eureka: [-1.25, -2.35] } };
-const BOX = { logo: [6.3, 2.05], thread: [6.3, 2.05], lockup: [6.7, 2.6], single: [4.3, 4.3], constellation: { wide: [6.8, 4.1], tall: [4.1, 6.3] } };
+const BOX = { logo: [6.6, 2.5], thread: [13.2, 0.9], lockup: [6.7, 2.6], single: [4.3, 4.3], singleSmall: [3.45, 3.45], constellation: { wide: [6.8, 4.1], tall: [4.1, 6.3] } };
 let tall = innerWidth / innerHeight < 0.9;
 const cache = {};
 /* the VentureWeavers logo, read from its own artwork: the mark (four loops, one per pillar colour) and the full lockup */
@@ -187,7 +192,7 @@ function build(name) {
       at += cnt;
     });
   } else { // ambient field
-    ambient(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0, 0, 0, 0], i * 4); S.M.set([0, i % 5, 0, 0.6], i * 4); });
+    ambient(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0, 0, 0, 0], i * 4); S.M.set([0, PAL_I.thread, 0.15, 0.6], i * 4); });
   }
   return (cache[key] = S);
 }
@@ -234,11 +239,13 @@ const mat = new THREE.ShaderMaterial({
       float ct = cos(tilt), st = sin(tilt); ln = vec3(ln.x, ct * ln.y - st * ln.z, st * ln.y + ct * ln.z);
       vec3 p = C + ln * s;
       float burst = sin(m * 3.14159);
-      p += normalize(p + vec3(.001)) * (burst * (.08 + aR * .32) + uScatter * (aR - .2));
+      vec3 fq = p * .45 + vec3(aR * 9.);
+      vec3 drift = vec3(snoise(fq + uTime * .15), snoise(fq + 11. + uTime * .13), snoise(fq + 23. - uTime * .12));
+      p += drift * burst * (.55 + aR * 1.1) + normalize(p + vec3(.001)) * burst * .25 + drift * uScatter;
       float flat_ = step(length(L), .0001);
       p.y += sin(C.x * 1.25 - uTime * 1.5) * .07 * F.y * flat_;
       p.z += cos(C.x * 1.05 - uTime * 1.1) * .16 * F.y * flat_;
-      if (F.x + F.y + F.z == 0. && thread == 0.) { p += vec3(sin(uTime * .1 + aR * 40.), cos(uTime * .08 + aR * 30.), 0.) * .25; }
+      if (F.x + F.y + F.z == 0. && thread == 0.) { vec3 q = C * .35 + vec3(aR * 7.); p += vec3(snoise(q + uTime * .06), snoise(q + 17. + uTime * .05), snoise(q + 31. - uTime * .04)) * .55; }
       vec4 wp = modelMatrix * vec4(p, 1.);
       vec3 dv = wp.xyz - uPointer; float d = length(dv);
       wp.xyz += normalize(dv + vec3(.0001)) * .42 * exp(-d * d * 2.2) * uPointerOn;
@@ -249,9 +256,15 @@ const mat = new THREE.ShaderMaterial({
       vec3 vn = normalize(normalMatrix * dir); float rim = 1. - abs(vn.z);
       float heat = .3 + n * .4 * F.x + rim * .7 * min(1., F.x * 2.) + (wave * .5 + .5) * .75 * F.y + .25 * F.y + (fl * .2 + (ln.y + .5) * .3) * F.z + glow * .9 + exp(-d * d * 2.2) * uPointerOn * .4;
       heat += (F.x < .2 && F.y == 0. && F.z == 0.) ? rim * .35 + (ln.y + 1.4) * .12 : 0.;
-      if (thread > 0. || (mix(aM.y, bM.y, m) > 4.5 && mix(aM.y, bM.y, m) < 5.5)) heat = .35 + .9 * pow(.5 + .5 * sin(thread * 14. - uTime * 3.), 8.);
+      float pp = 0.; int pk = 1;
+      if (thread > 0. || (mix(aM.y, bM.y, m) > 4.5 && mix(aM.y, bM.y, m) < 5.5)) {
+        heat = .35 + .9 * pow(.5 + .5 * sin(thread * 14. - uTime * 3.), 8.);
+        float u = thread / .32;
+        pp = 0.; u = u;
+      }
       heat = clamp(heat + ring * .8, 0., 1.15);
       vCol = mix(shade(aM.y, heat), shade(bM.y, heat), m) * (.55 + heat * .6);
+      vCol = mix(vCol, uHot[pk] * 1.2, pp * .8);
       float foc = uFocus < 0. ? 1. : (abs(mix(aM.y, bM.y, m) - uFocus) < .5 ? 1.25 : .22);
       vA = (.62 + .38 * min(1., s * 1.6)) * foc;
       gl_PointSize = uPx * uSize * (1.7 + aR * 1.3) * (.6 + .4 * min(1., s * 1.5)) * (8. / -mv.z);
@@ -265,53 +278,76 @@ holder.add(new THREE.Points(geo, mat));
 /* ---------------- scenes: which section is in front, and where its box is */
 let cur = null, pending = null;
 function load(set, S) { set.L.array.set(S.L); set.C.array.set(S.C); set.F.array.set(S.F); set.M.array.set(S.M); Object.values(set).forEach((a) => (a.needsUpdate = true)); }
+const sst = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+// freeze a half-finished change where it is, so a new one can start from there at once (no waiting, no jump)
+function snapshot() {
+  const m = U.uMix.value;
+  for (let i = 0; i < N; i++) {
+    const e = sst(Math.min(1, Math.max(0, m * 1.5 - rand[i] * 0.5)));
+    for (const [k, c] of [["L", 3], ["C", 3], ["F", 4], ["M", 4]]) {
+      const a = A[k].array, b = B[k].array;
+      for (let q = 0; q < c; q++) { const n = i * c + q; a[n] = k === "M" && q === 1 ? (e < 0.5 ? a[n] : b[n]) : a[n] + (b[n] - a[n]) * e; }
+    }
+  }
+}
 function go(name) {
-  if (name === cur) { pending = null; return; }
-  if (cur && U.uMix.value < 1) { pending = name; return; }
+  if (name === cur) return;
   const S = build(name);
   if (!S) { if (!cur) go("ambient"); return; }
   if (!cur) { load(A, S); load(B, S); U.uMix.value = 1; }
-  else { A.L.array.set(B.L.array); A.C.array.set(B.C.array); A.F.array.set(B.F.array); A.M.array.set(B.M.array); Object.values(A).forEach((a) => (a.needsUpdate = true)); load(B, S); U.uMix.value = still ? 1 : 0; }
+  else {
+    if (U.uMix.value < 1) snapshot(); else { A.L.array.set(B.L.array); A.C.array.set(B.C.array); A.F.array.set(B.F.array); A.M.array.set(B.M.array); }
+    Object.values(A).forEach((a) => (a.needsUpdate = true)); load(B, S); U.uMix.value = still ? 1 : 0;
+  }
   cur = name; pending = null;
   document.documentElement.dataset.field = name;
 }
 const sections = () => Array.from(document.querySelectorAll("[data-fs]"));
 let secs = sections();
-function active() {
-  const mid = innerHeight * 0.58;
-  for (const el of secs) { const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom >= mid) return el; }
-  return null;
-}
 const halfH = () => D * Math.tan((FOV / 2) * Math.PI / 180);
 function boxToWorld(r, name) {
   const hh = halfH(), hw = hh * camera.aspect, vw = innerWidth, vh = innerHeight;
   const x = ((r.left + r.width / 2) / vw - 0.5) * 2 * hw, y = -((r.top + r.height / 2) / vh - 0.5) * 2 * hh;
   const ww = (r.width / vw) * 2 * hw, wh = (r.height / vh) * 2 * hh;
-  const box = name === "constellation" ? BOX.constellation[tall ? "tall" : "wide"] : BOX[name] || BOX.single;
+  const box = name === "constellation" ? BOX.constellation[tall ? "tall" : "wide"] : BOX[name] || (small ? BOX.singleSmall : BOX.single);
   return { x, y, s: Math.min(ww / box[0], wh / box[1]) };
 }
 const T = { x: 0, y: 0, s: 1, ry: 0, dim: 1 }, NOW = { x: 0, y: 0, s: 1, ry: 0, dim: 1 };
 let activeEl = null, prog = 0;
-/* the hero and the closing show one form at a time, cycling through the pillars */
 const CYCLE = ["outloud", "tvs", "brickr", "eureka", "veaas"];
 let ci = 0, lastCycle = performance.now(), cycling = false;
 function setCi(i) { ci = (i + CYCLE.length) % CYCLE.length; lastCycle = performance.now(); dispatchEvent(new CustomEvent("vw:form", { detail: { name: CYCLE[ci], i: ci, dwell: DWELL } })); }
 const DWELL = 4300;
+/* how far a section is from being in place: 0 while it fills the screen (pinned), growing as it arrives or leaves */
+function measure(el) {
+  const vh = innerHeight, r = el.getBoundingClientRect(), pin = el.querySelector(":scope > .pin");
+  const box = el.querySelector("[data-fa]") || el, br = box.getBoundingClientRect();
+  let over, rect;
+  if (pin) {
+    over = r.top > 0 ? r.top : r.bottom < vh ? vh - r.bottom : 0;
+    const pr = pin.getBoundingClientRect();
+    rect = { left: br.left, top: br.top - pr.top, width: br.width, height: br.height }; // where the box sits once pinned
+  } else {
+    const seen = Math.max(0, Math.min(1, (Math.min(vh, br.bottom) - Math.max(0, br.top)) / Math.max(1, br.height)));
+    over = (1 - seen) * vh * 0.9;
+    rect = br;
+  }
+  const len = r.height - vh;
+  return { el, over, rect, prog: len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5 };
+}
 function target() {
-  const el = active(); activeEl = el;
-  if (!el) { cycling = false; go("ambient"); Object.assign(T, { x: 0, y: 0, s: 1, ry: 0, dim: small ? 0.2 : 0.3 }); return; }
-  let name = el.dataset.fs;
+  const vh = innerHeight; let best = null;
+  for (const el of secs) { const m = measure(el); if (!best || m.over < best.over) best = m; }
+  activeEl = best?.el || null;
+  if (!best || best.over > vh * 0.45) { go("ambient"); Object.assign(T, { x: 0, y: 0, s: small ? 0.75 : 1, ry: 0, dim: 0.55 }); return; }
+  let name = best.el.dataset.fs;
   cycling = name === "cycle"; if (cycling) name = CYCLE[ci];
   go(name);
-  const box = el.querySelector("[data-fa]") || el;
-  const br = box.getBoundingClientRect();
-  const w = boxToWorld(br, name);
-  // fade a form as its box leaves the screen, so it never drifts over text
-  const seen = Math.max(0, Math.min(1, (Math.min(innerHeight, br.bottom) - Math.max(0, br.top)) / Math.max(1, br.height)));
-  const r = el.getBoundingClientRect(), len = r.height - innerHeight;
-  prog = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5;
+  const w = boxToWorld(best.rect, name);
+  prog = best.prog;
+  const dim = 0.4 + 0.6 * (1 - sst(best.over / (vh * 0.45)));
   const turn = FORM[name] && name !== "veaas" ? (prog - 0.5) * 1.3 : 0;
-  Object.assign(T, { x: w.x, y: w.y, s: w.s, ry: turn, dim: Math.pow(seen, 1.6) });
+  Object.assign(T, { x: w.x, y: w.y, s: w.s, ry: turn, dim: Math.max(0.0, dim) });
 }
 
 /* hero labels follow the five forms */
@@ -338,12 +374,27 @@ labels.forEach((l) => {
 /* pointer pushes the dots */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
 let pointerOn = 0, px = 0, py = 0;
+const drag = { on: false, x: 0, y: 0, moved: 0, ry: 0, rx: 0, v: 0 };
 addEventListener("pointerdown", (e) => {
   if (!e.target.closest?.("[data-tap]") || e.target.closest("a, button")) return;
-  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
-  if (ray.ray.intersectPlane(plane, hit)) { U.uTap.value.copy(hit); U.uTapT.value = 0; }
+  Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, v: 0 });
 }, { passive: true });
+addEventListener("pointermove", (e) => {
+  if (!drag.on) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  drag.moved += Math.abs(dx) + Math.abs(dy);
+  drag.ry += dx * 0.009; drag.v = dx * 0.0016; drag.rx = Math.max(-0.5, Math.min(0.5, drag.rx + dy * 0.004));
+}, { passive: true });
+const endDrag = (e) => {
+  if (!drag.on) return; drag.on = false;
+  if (drag.moved < 8 && e.type === "pointerup") {
+    ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, hit)) { U.uTap.value.copy(hit); U.uTapT.value = 0; }
+  }
+};
+addEventListener("pointerup", endDrag, { passive: true });
+addEventListener("pointercancel", endDrag, { passive: true });
 addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse") return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -372,18 +423,19 @@ renderer.setAnimationLoop(() => {
   U.uTime.value += dt * (still ? 0.15 : 1);
   U.uTapT.value = Math.min(9, U.uTapT.value + dt);
   target();
-  if (cycling && !still && U.uMix.value >= 1 && !pending && performance.now() - lastCycle > DWELL) setCi(ci + 1);
-  if (U.uMix.value < 1) { U.uMix.value = Math.min(1, U.uMix.value + dt / 1.05); if (U.uMix.value >= 1 && pending) { const p = pending; pending = null; go(p); } }
+  if (cycling && !still && U.uMix.value >= 1 && performance.now() - lastCycle > DWELL) setCi(ci + 1);
+  if (U.uMix.value < 1) U.uMix.value = Math.min(1, U.uMix.value + dt / 1.6);
   const y = scrollY; vel += (Math.abs(y - lastY) / Math.max(dt, 0.001) - vel) * 0.12; lastY = y;
   U.uScatter.value = still ? 0 : Math.min(0.28, vel * 0.00018);
-  const k = Math.min(1, dt * (still ? 20 : 7)), kp = Math.min(1, dt * 16);
+  const k = Math.min(1, dt * (still ? 20 : 5)), kp = Math.min(1, dt * (still ? 20 : 6));
   NOW.x += (T.x - NOW.x) * kp; NOW.y += (T.y - NOW.y) * kp;
   for (const key of ["s", "ry", "dim"]) NOW[key] += (T[key] - NOW[key]) * k;
   holder.position.set(NOW.x, NOW.y, 0);
   holder.scale.setScalar(NOW.s);
-  holder.rotation.y = NOW.ry + (still ? 0 : Math.sin(U.uTime.value * 0.16) * 0.12) + px * 0.12;
-  holder.rotation.x = -py * 0.08;
-  U.uSize.value = Math.min(1.25, Math.max(0.7, Math.sqrt(NOW.s)));
+  if (!drag.on) { drag.ry *= 0.985; drag.rx *= 0.95; drag.ry += drag.v; drag.v *= 0.92; }
+  holder.rotation.y = NOW.ry + (still ? 0 : Math.sin(U.uTime.value * 0.16) * 0.12) + px * 0.12 + drag.ry;
+  holder.rotation.x = -py * 0.08 + drag.rx;
+  U.uSize.value = Math.min(1.3, Math.max(small ? 0.9 : 0.7, Math.sqrt(NOW.s) * (small ? 1.15 : 1)));
   U.uDim.value = NOW.dim;
   U.uPointerOn.value += (pointerOn - U.uPointerOn.value) * Math.min(1, dt * 5);
   holder.updateMatrixWorld();
