@@ -166,6 +166,12 @@ function build(name) {
   const key = name === "constellation" ? name + (tall ? "-t" : "-w") : name;
   if (cache[key]) return cache[key];
   const S = { L: new Float32Array(N * 3), C: new Float32Array(N * 3), F: new Float32Array(N * 4), M: new Float32Array(N * 4) };
+  if (name.startsWith("deck|")) {
+    if (!DECK || DECK.sig !== name) return null;
+    const per = Math.floor(N / DECK.tiles.length);
+    DECK.tiles.forEach((t, i) => writeForm(S, i * per, t.key, i === DECK.tiles.length - 1 ? N - per * i : per, [t.dx, t.dy, 0], t.s, t.key === "eureka" || t.key === "veaas" ? 0.3 : undefined));
+    return (cache[key] = S);
+  }
   if (name === "logo" || name === "lockup") {
     if (!LOGO.icon) return null;
     if (name === "logo") writeLogo(S, 0, N, LOGO.icon, 0, 0, 6.2, () => PAL_I.thread, true);
@@ -335,7 +341,30 @@ function measure(el) {
   const len = r.height - vh;
   return { el, over, rect, prog: len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5 };
 }
+let DECK = null;
+function appTarget() {
+  const r = window.VW_APP.resolve(); if (!r) return;
+  const vw = innerWidth, vh = innerHeight, hh = halfH(), hw = hh * camera.aspect, k = (2 * hh) / vh;
+  activeEl = null; cycling = false;
+  if (r.name === "deck") {
+    const d = r.deck, dr = d.getBoundingClientRect(), scale = dr.width / Math.max(1, d.offsetWidth);
+    const sig = `deck|${d.offsetWidth}x${d.offsetHeight}|${small ? "s" : "l"}`;
+    if (!DECK || DECK.sig !== sig) {
+      const cx = dr.left + dr.width / 2, cy = dr.top + dr.height / 2;
+      DECK = { sig, tiles: r.tiles.map((t) => { const b = t.getBoundingClientRect();
+        return { key: t.dataset.tile, dx: ((b.left + b.width / 2 - cx) / scale) * k, dy: (-(b.top + b.height / 2 - cy) / scale) * k, s: (Math.min(b.width, b.height) / scale) * k / 3.5 }; }) };
+    }
+    go(sig);
+    Object.assign(T, { x: ((dr.left + dr.width / 2) / vw - 0.5) * 2 * hw, y: -((dr.top + dr.height / 2) / vh - 0.5) * 2 * hh, s: scale, ry: 0, dim: r.dim });
+    return;
+  }
+  if (r.name === "ambient") { go("ambient"); Object.assign(T, { x: 0, y: 0, s: small ? 0.75 : 1, ry: 0, dim: r.dim }); return; }
+  go(r.name);
+  const w = boxToWorld(r.rect, r.name);
+  Object.assign(T, { x: w.x, y: w.y, s: w.s, ry: 0, dim: r.dim });
+}
 function target() {
+  if (window.VW_APP) return appTarget();
   const vh = innerHeight; let best = null;
   for (const el of secs) { const m = measure(el); if (!best || m.over < best.over) best = m; }
   activeEl = best?.el || null;
@@ -427,7 +456,7 @@ renderer.setAnimationLoop(() => {
   if (U.uMix.value < 1) U.uMix.value = Math.min(1, U.uMix.value + dt / 1.6);
   const y = scrollY; vel += (Math.abs(y - lastY) / Math.max(dt, 0.001) - vel) * 0.12; lastY = y;
   U.uScatter.value = still ? 0 : Math.min(0.28, vel * 0.00018);
-  const k = Math.min(1, dt * (still ? 20 : 5)), kp = Math.min(1, dt * (still ? 20 : 6));
+  const app = !!window.VW_APP, k = Math.min(1, dt * (still ? 20 : app ? 9 : 5)), kp = Math.min(1, dt * (still ? 20 : app ? 14 : 6));
   NOW.x += (T.x - NOW.x) * kp; NOW.y += (T.y - NOW.y) * kp;
   for (const key of ["s", "ry", "dim"]) NOW[key] += (T[key] - NOW[key]) * k;
   holder.position.set(NOW.x, NOW.y, 0);
@@ -442,5 +471,5 @@ renderer.setAnimationLoop(() => {
   if (labels.length) placeLabels(cur === "constellation" && U.uMix.value >= 1 && activeEl?.id === "top" && document.documentElement.style.getPropertyValue("--hero-t") > 0.75);
   renderer.render(scene, camera);
 });
-window.VWField = { go, pick: (name) => { const i = CYCLE.indexOf(name); if (i >= 0) setCi(i); }, refresh: () => { secs = sections(); } };
+window.VWField = { go, focus: (k) => { U.uFocus.value = k && PAL_I[k] !== undefined ? PAL_I[k] : -1; }, pick: (name) => { const i = CYCLE.indexOf(name); if (i >= 0) setCi(i); }, refresh: () => { secs = sections(); } };
 setCi(0);

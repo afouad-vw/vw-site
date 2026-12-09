@@ -6,14 +6,13 @@
 <title>VentureWeavers</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#081012">
-<link rel="preload" as="image" href="assets/complex-wide.webp" media="(min-aspect-ratio: 1/1)">
-<link rel="preload" as="image" href="assets/complex-tall.webp" media="(max-aspect-ratio: 1/1)">
 <link rel="stylesheet" href="assets/common.css">
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
 <div class="app" id="app">
   <div class="bg" aria-hidden="true"><span class="glow" id="glow"></span><span class="grain"></span></div>
+  <canvas id="field" aria-hidden="true"></canvas>
 
   <header class="top">
     <button class="logo" type="button" data-slide="house" aria-label="VentureWeavers home"><img class="ic" src="assets/brand/vw-icon.png" alt=""><img class="wm" src="assets/brand/logo-on-dark.svg" alt="VentureWeavers"></button>
@@ -46,5 +45,6 @@
 <div class="preview-badge">Preview · sample content</div>
 <script src="assets/vendor/lucide.min.js"></script>
 <script src="assets/app.js"></script>
+<script type="module" src="assets/field.js"></script>
 </body>
 </html>

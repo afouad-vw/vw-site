@@ -12,7 +12,7 @@
 
   /* ------------------------------------------------------------ slides */
   const SLIDES = [
-    { key: "house", short: "Complex" },
+    { key: "house", short: "Home" },
     { key: "outloud", short: "Outloud", kick: "01 · Media · Live and digital", line: "Live in the room. Shared on screen.", word: "OUTLOUD",
       dock: [["Live content", "radio", "outloud/live"], ["Digital content", "monitor-play", "outloud/digital"], ["Blogs", "book-open", "outloud/blogs"]] },
     { key: "tvs", short: "TVS", kick: "02 · Education · Practical and dynamic", line: "Learn it in practice. Lead it in motion.", word: "TVS",
@@ -26,6 +26,13 @@
       dock: [["Tickets", "ticket", "me/tickets", "outloud"], ["Learning", "book-marked", "me/learning", "tvs"], ["Requests", "inbox", "me/requests", "brickr"], ["Payments", "credit-card", "me/payments", "teal"], ["My news", "megaphone", "me/news", "outloud"], ["Saved", "bookmark", "me/saved", "eureka"], ["Profile settings", "sliders-horizontal", "me/profile", "teal"], ["Sign out", "log-out", "!signout", "grey"]] },
   ];
   const idx = (k) => Math.max(0, SLIDES.findIndex((s) => s.key === k));
+  const HOME = [
+    { key: "outloud", n: "01", tag: "Media", name: "Outloud", kick: "Media · Live and digital", line: "Shows, episodes and VW Notes", next: ["Next up · Open Floor", "Show 02 · Date TBA", "outloud/live"] },
+    { key: "tvs", n: "02", tag: "Education", name: "TVS", kick: "The Venture School · Education", line: "Programs and masterclasses", next: ["Flagship program", "TVAC · Coming soon", "tvs/programs"] },
+    { key: "brickr", n: "03", tag: "Leadership", name: "BRICKR", kick: "Fractional leadership & mentorship", line: "Build with a partner beside you", next: ["Work with a partner", "Request a meeting", "brickr/fractional"] },
+    { key: "eureka", n: "04", tag: "Products lab", name: "Eureka", kick: "Products lab", line: "QuidQuo, Handlr and BLong", next: ["Join a waitlist", "QuidQuo · Handlr · BLong", "eureka/all"] },
+    { key: "veaas", n: "+", tag: "For organisations", name: "VEaaS", kick: "For organisations", line: "Ecosystems, built and handed over", next: ["Start with a pilot", "Request a meeting", "veaas/request"] },
+  ];
 
   const CALLOUTS = [
     ["outloud", "01", "Outloud", "Media", "33,22", "37,49.5", 1.5, 1.3, "l"],
@@ -46,11 +53,17 @@
   function slideHTML(s) {
     const st = `style="--c:${C[s.key]};--t:${T[s.key]}"`;
     if (s.key === "house") {
-      return `<section class="slide s-house" data-key="house" aria-label="The complex" ${st}><div class="inner">
-        <div class="pan" id="pan"><picture><source media="(max-aspect-ratio: 1/1)" srcset="${A}complex-tall.webp"><img src="${A}complex-wide.webp" alt="The VentureWeavers complex at blue hour"></picture>
-        ${CALLOUTS.map(([k, n, name, kick, x, y, lh, lhm, side], i) => `<button class="co co-${side} ${k === "veaas" ? "co-v" : ""}" type="button" data-slide="${k}" data-x="${x}" data-y="${y}" style="--c:${T[k]};--i:${i};--lhd:${Math.round(78 * lh)}px;--lhm:${Math.round(64 * lhm)}px" aria-label="${name}"><span class="co-line"></span><span class="co-pin"></span><span class="co-tag"><span class="co-n">${n}</span><span class="co-t"><b>${k === "tvs" ? '<span class="full">The Venture School</span><span class="short">TVS</span>' : name}</b><small>${kick}</small></span></span></button>`).join("")}
-        </div><div class="vig"></div>
-        <div class="h-foot"><img src="${A}brand/logo-on-dark.svg" alt="VentureWeavers"><p>Four pillars and one service. Tap a building to step inside.</p></div>
+      return `<section class="slide s-home" data-key="house" aria-label="Home" ${st}><div class="inner">
+        <div class="hm-head">
+          <div><span class="kick">Welcome back, Laila</span><h2>Your pillars</h2></div>
+          <button class="hm-next" type="button" data-go="outloud/live"><i class="dotp"></i><span><small>Next up · Open Floor</small><b>Show 02 · Date TBA</b></span><i data-lucide="arrow-up-right"></i></button>
+        </div>
+        <div class="deck lineup" id="deck">
+          ${HOME.map((p, i) => `<button class="ln" type="button" data-slide="${p.key}" data-focus="${p.key}" style="--c:${C[p.key]};--t:${T[p.key]};--i:${i}">
+            <span class="ln-vis" data-tile="${p.key}"></span>
+            <span class="ln-txt"><small>${p.n} · ${p.tag}</small><b>${p.name}</b><em>${p.line}</em></span>
+          </button>`).join("")}
+        </div>
       </div></section>`;
     }
     if (s.key === "me") {
@@ -69,7 +82,7 @@
     const first = s.key === "veaas" ? "veaas/overview" : s.dock[0][2];
     return `<section class="slide s-space" data-key="${s.key}" aria-label="${NAMES[s.key]}" ${st}><div class="inner">
       <div class="word" aria-hidden="true">${s.word}</div>
-      <div class="vis"><button class="bld" type="button" data-go="${first}" aria-label="Open ${NAMES[s.key]}"><img src="${A}buildings/${s.key}.webp" alt=""></button></div>
+      <div class="vis"><button class="bld" type="button" data-go="${first}" aria-label="Open ${NAMES[s.key]}"></button></div>
       <div class="cap"><span class="kick">${s.kick}</span><h2>${NAMES[s.key]}</h2><p>${s.line}</p></div>
       ${s.key === "veaas" ? `<div class="v-btns"><button type="button" data-go="veaas/overview"><i data-lucide="layout-grid"></i>Overview</button><button type="button" class="pri" data-go="veaas/request"><i data-lucide="calendar-plus"></i>Request a meeting</button></div>` : dock(s)}
     </div></section>`;
@@ -83,7 +96,7 @@
 
   /* house image covers the screen, callouts follow the buildings */
   function sizePan() {
-    const pan = $("#pan"), w = innerWidth, h = innerHeight, tall = w / h <= 1;
+    const pan = $("#pan"); if (!pan) return; const w = innerWidth, h = innerHeight, tall = w / h <= 1;
     const ar = tall ? 1440 / 2580 : 2400 / 1339;
     let W, H;
     if (w / h > ar) { W = w; H = w / ar; } else { H = h; W = h * ar; }
@@ -100,6 +113,7 @@
     $("#glow").style.setProperty("--sc", C[s.key]);
     $("#prev").classList.toggle("off", i === 0);
     $("#next").classList.toggle("off", i === SLIDES.length - 1);
+    $("#next").classList.toggle("at-home", i === 0);
     $("#nextName").textContent = SLIDES[Math.min(SLIDES.length - 1, i + 1)].short;
     const btn = pager.children[i];
     if (pager.scrollWidth > pager.clientWidth) pager.scrollTo({ left: btn.offsetLeft - (pager.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
@@ -411,7 +425,7 @@
         <button class="b b-t b-lg" type="submit">Save changes</button></form></div>` }),
 
     /* ---------------- top bar */
-    home: () => ({ space: "house", title: "Home", icon: "house", sub: "What's next for you and what's new across the complex.", html: `
+    home: () => ({ space: "house", title: "Home", icon: "house", sub: "What's next for you and what's new across every pillar.", html: `
       <h2 style="font-size:26px">Good evening, Laila</h2>
       <div class="tiles">
         <button type="button" class="tile" data-go="outloud/event"><div class="ban"><img src="${A}photos/round.webp" alt=""></div><div><b>Open Floor · Show 02</b><span>Coming soon · Date TBA</span></div></button>
@@ -419,7 +433,7 @@
         <button type="button" class="tile" data-go="me/requests"><div class="ban"><img src="${A}photos/room.webp" alt=""></div><div><b>BRICKR meeting</b><span>Tue 8 Dec, 11:00 Cairo</span></div></button>
         <button type="button" class="tile" data-go="eureka/quidquo"><div class="ban" style="background:#0A0B0A;display:grid;place-items:center"><img src="${A}products/quidquo.svg" alt="" style="height:28px;width:auto;object-fit:contain"></div><div><b>Eureka · QuidQuo</b><span>Follow the build</span></div></button>
       </div>
-      <div class="card"><h3>New across the complex</h3><div class="list">
+      <div class="card"><h3>New across the pillars</h3><div class="list">
         ${li("book-open", "New VW Notes: What we learned running Open Floor", "Outloud · Blogs", go("outloud/post", "Read"))}
         ${li("flask-conical", "Handlr moved to Design", "Eureka · Build log", go("eureka/handlr", "See"))}
         ${li("building-2", "VEaaS: build an ecosystem with us", "For organisations", go("veaas/overview", "Open"))}
@@ -580,6 +594,20 @@
   });
 
   /* ------------------------------------------------------------ start */
+  /* the particle field (field.js) asks what is on screen: the five forms on Home, one form per pillar */
+  window.VW_APP = {
+    resolve() {
+      const w = track.clientWidth || 1, i = Math.max(0, Math.min(SLIDES.length - 1, Math.round(track.scrollLeft / w))), s = SLIDES[i], el = slides[i];
+      const open = app.classList.contains("open");
+      if (s.key === "house") return { name: "deck", deck: $("#deck"), tiles: $$("[data-tile]", el), dim: open ? 0.25 : 1 };
+      if (s.key === "me") return { name: "ambient", dim: open ? 0.12 : 0.24 };
+      return { name: s.key, rect: $(".bld", el).getBoundingClientRect(), dim: open ? 0.25 : 1 };
+    },
+  };
+  $$("[data-focus]").forEach((t) => {
+    t.addEventListener("pointerenter", () => window.VWField?.focus(t.dataset.focus));
+    t.addEventListener("pointerleave", () => window.VWField?.focus(null));
+  });
   addEventListener("resize", () => { sizePan(); track.scrollTo({ left: cur * track.clientWidth }); morph(); dockArrows(); });
   icons();
   sizePan();
