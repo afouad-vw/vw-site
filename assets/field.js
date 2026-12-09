@@ -166,6 +166,7 @@ function writeLogo(S, start, n, src, cx, cy, width, palFor, shimmer) {
 function build(name) {
   const key = name === "constellation" ? name + (tall ? "-t" : "-w") : name;
   if (cache[key]) return cache[key];
+  if (name.startsWith("puff-")) return null;
   const S = { L: new Float32Array(N * 3), C: new Float32Array(N * 3), F: new Float32Array(N * 4), M: new Float32Array(N * 4) };
   if (name.startsWith("deck|")) {
     if (!DECK || DECK.sig !== name) return null;
@@ -218,7 +219,7 @@ geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50);
 const pal = (i) => Object.values(PAL).map((p) => new THREE.Color(p[i]));
 const U = {
   uTime: { value: 0 }, uMix: { value: 1 }, uPx: { value: renderer.getPixelRatio() }, uSize: { value: 1 },
-  uScatter: { value: 0 }, uDim: { value: 1 }, uFocus: { value: -1 }, uVivid: { value: window.VW_APP ? 1 : 0 },
+  uScatter: { value: 0 }, uDim: { value: 1 }, uFocus: { value: -1 }, uVivid: { value: window.VW_APP ? 1 : 0 }, uGain: { value: 1 },
   uPointer: { value: new THREE.Vector3(99, 99, 99) }, uPointerOn: { value: 0 }, uTap: { value: new THREE.Vector3(99, 99, 0) }, uTapT: { value: 9 },
   uHot: { value: pal(0) }, uMid: { value: pal(1) }, uCold: { value: pal(2) },
 };
@@ -278,8 +279,8 @@ const mat = new THREE.ShaderMaterial({
       gl_PointSize = uPx * uSize * (1.7 + aR * 1.3) * mix(.6 + .4 * min(1., s * 1.5), .9 + .25 * min(1., s * 1.5), uVivid) * (8. / -mv.z);
       gl_Position = projectionMatrix * mv;
     }`,
-  fragmentShader: `uniform float uDim; varying vec3 vCol; varying float vA;
-    void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float a = smoothstep(.5, .12, d); gl_FragColor = vec4(vCol * uDim, a * .9 * vA); }`,
+  fragmentShader: `uniform float uDim, uGain; varying vec3 vCol; varying float vA;
+    void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float a = smoothstep(.5, .12, d); gl_FragColor = vec4(vCol * uDim * uGain, a * .9 * vA * uGain); }`,
 });
 holder.add(new THREE.Points(geo, mat));
 
@@ -343,7 +344,7 @@ function measure(el) {
   const len = r.height - vh;
   return { el, over, rect, prog: len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5 };
 }
-let DECK = null, want = null, phase = "", phaseAt = 0, morphDur = 1.6;
+let puffFlip = "puff-b", DECK = null, want = null, phase = "", phaseAt = 0, morphDur = 1.6;
 const DISSOLVE = 0.32, GATHER = 0.62;
 function appTarget() {
   const r = window.VW_APP.resolve(); if (!r) return;
@@ -351,7 +352,10 @@ function appTarget() {
   const now = performance.now() / 1000;
   if (want === null) want = key;
   if (key !== want && !still) {               // the screen changed: dissolve the current shape where it stands
-    want = key; phase = "dissolve"; phaseAt = now; morphDur = DISSOLVE; go("puff"); T.dim = Math.max(T.dim, 0.75);
+    want = key; phase = "dissolve"; phaseAt = now; morphDur = DISSOLVE;
+    const P = build("puff"), S = { L: P.L, C: P.C, F: P.F, M: new Float32Array(P.M) };
+    for (let i = 0; i < N; i++) S.M[i * 4 + 1] = B.M.array[i * 4 + 1];   // keep the colour each dot had in its shape
+    puffFlip = puffFlip === "puff-a" ? "puff-b" : "puff-a"; cache[puffFlip] = S; go(puffFlip);
   }
   if (phase === "dissolve") {
     if (now - phaseAt < DISSOLVE * 0.9) return; // hold position while it loosens
@@ -481,6 +485,9 @@ renderer.setAnimationLoop(() => {
   holder.rotation.x = -py * 0.08 + drag.rx;
   U.uSize.value = Math.min(1.3, Math.max(small ? 0.9 : 0.7, Math.sqrt(NOW.s) * (small ? 1.15 : 1)));
   U.uDim.value = NOW.dim;
+  // phones: dots sit closer together, so the app's forms are toned down (most on Home, where five share the screen)
+  const gainT = window.VW_APP && small ? (cur && cur.startsWith("deck") ? 0.5 : 0.68) : 1;
+  U.uGain.value += (gainT - U.uGain.value) * Math.min(1, dt * 4);
   U.uPointerOn.value += (pointerOn - U.uPointerOn.value) * Math.min(1, dt * 5);
   holder.updateMatrixWorld();
   if (labels.length) placeLabels(cur === "constellation" && U.uMix.value >= 1 && activeEl?.id === "top" && document.documentElement.style.getPropertyValue("--hero-t") > 0.75);

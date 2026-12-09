@@ -578,3 +578,6 @@ body .preview-badge { left: auto; right: 12px; bottom: 10px; transform: none; fo
   .ln:nth-child(odd):hover { translate: 0 3%; }
 }
 .nav-arrow.next.at-home { display: none; }
+/* no dotted grain behind the app; My space stays clear of particles */
+.bg .grain { display: none; }
+#field { transition: opacity .35s; } #field.off { opacity: 0; }

@@ -113,6 +113,7 @@
     $("#prev").classList.toggle("off", i === 0);
     $("#next").classList.toggle("off", i === SLIDES.length - 1);
     $("#next").classList.toggle("at-home", i === 0);
+    document.getElementById("field")?.classList.toggle("off", s.key === "me");
     $("#nextName").textContent = SLIDES[Math.min(SLIDES.length - 1, i + 1)].short;
     const btn = pager.children[i];
     if (pager.scrollWidth > pager.clientWidth) pager.scrollTo({ left: btn.offsetLeft - (pager.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
