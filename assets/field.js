@@ -243,16 +243,26 @@ function boxToWorld(r, name) {
 }
 const T = { x: 0, y: 0, s: 1, ry: 0, dim: 1 }, NOW = { x: 0, y: 0, s: 1, ry: 0, dim: 1 };
 let activeEl = null, prog = 0;
+/* the hero and the closing show one form at a time, cycling through the pillars */
+const CYCLE = ["outloud", "tvs", "brickr", "eureka", "veaas"];
+let ci = 0, lastCycle = performance.now(), cycling = false;
+function setCi(i) { ci = (i + CYCLE.length) % CYCLE.length; lastCycle = performance.now(); dispatchEvent(new CustomEvent("vw:form", { detail: { name: CYCLE[ci], i: ci, dwell: DWELL } })); }
+const DWELL = 4300;
 function target() {
   const el = active(); activeEl = el;
-  if (!el) { go("ambient"); Object.assign(T, { x: 0, y: 0, s: 1, ry: 0, dim: 0.34 }); return; }
-  const name = el.dataset.fs; go(name);
+  if (!el) { cycling = false; go("ambient"); Object.assign(T, { x: 0, y: 0, s: 1, ry: 0, dim: small ? 0.2 : 0.3 }); return; }
+  let name = el.dataset.fs;
+  cycling = name === "cycle"; if (cycling) name = CYCLE[ci];
+  go(name);
   const box = el.querySelector("[data-fa]") || el;
-  const w = boxToWorld(box.getBoundingClientRect(), name);
+  const br = box.getBoundingClientRect();
+  const w = boxToWorld(br, name);
+  // fade a form as its box leaves the screen, so it never drifts over text
+  const seen = Math.max(0, Math.min(1, (Math.min(innerHeight, br.bottom) - Math.max(0, br.top)) / Math.max(1, br.height)));
   const r = el.getBoundingClientRect(), len = r.height - innerHeight;
   prog = len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5;
   const turn = name === "tvs" || name === "brickr" ? (prog - 0.5) * 0.9 : 0;
-  Object.assign(T, { x: w.x, y: w.y, s: w.s, ry: turn, dim: 1 });
+  Object.assign(T, { x: w.x, y: w.y, s: w.s, ry: turn, dim: Math.pow(seen, 1.6) });
 }
 
 /* hero labels follow the five forms */
@@ -305,6 +315,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   U.uTime.value += dt * (still ? 0.15 : 1);
   target();
+  if (cycling && !still && U.uMix.value >= 1 && !pending && performance.now() - lastCycle > DWELL) setCi(ci + 1);
   if (U.uMix.value < 1) { U.uMix.value = Math.min(1, U.uMix.value + dt / 1.5); if (U.uMix.value >= 1 && pending) { const p = pending; pending = null; go(p); } }
   const y = scrollY; vel += (Math.abs(y - lastY) / Math.max(dt, 0.001) - vel) * 0.12; lastY = y;
   U.uScatter.value = still ? 0 : Math.min(0.45, vel * 0.00028);
@@ -321,4 +332,5 @@ renderer.setAnimationLoop(() => {
   if (labels.length) placeLabels(cur === "constellation" && U.uMix.value >= 1 && activeEl?.id === "top" && document.documentElement.style.getPropertyValue("--hero-t") > 0.75);
   renderer.render(scene, camera);
 });
-window.VWField = { go, refresh: () => { secs = sections(); } };
+window.VWField = { go, pick: (name) => { const i = CYCLE.indexOf(name); if (i >= 0) setCi(i); }, refresh: () => { secs = sections(); } };
+setCi(0);

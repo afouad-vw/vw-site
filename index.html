@@ -40,33 +40,24 @@
 
 <main id="main">
 
-<!-- ============================================================ hero: all five forms, one field -->
-<section id="top" class="hero scene" data-fs="constellation" aria-label="VentureWeavers">
-  <div class="pin">
-    <div class="h-vis" data-fa></div>
-    <div class="h-labels">
-      <a class="bb" data-anchor="outloud" href="#space-outloud" style="--c:var(--outloud)"><span class="bb-card"><b>01</b><strong>Outloud</strong><small>Media</small></span></a>
-      <a class="bb" data-anchor="tvs" href="#space-tvs" style="--c:var(--tvs-tint)"><span class="bb-card"><b>02</b><strong><span class="full">The Venture School</span><span class="short">TVS</span></strong><small>Education</small></span></a>
-      <a class="bb" data-anchor="brickr" href="#space-brickr" style="--c:var(--brickr-tint)"><span class="bb-card"><b>03</b><strong>BRICKR</strong><small>Fractional leadership</small></span></a>
-      <a class="bb" data-anchor="eureka" href="#space-eureka" style="--c:var(--eureka-tint)"><span class="bb-card"><b>04</b><strong>Eureka</strong><small>Products lab</small></span></a>
-      <a class="bb bb-v" data-anchor="veaas" href="#veaas" style="--c:var(--veaas-tint)"><span class="bb-card"><b>+</b><strong>VEaaS</strong><small>For organisations</small></span></a>
+<!-- ============================================================ hero: one form that becomes each pillar in turn -->
+<section id="top" class="hero2" data-fs="cycle" aria-label="VentureWeavers" style="--pc:#e39b2d">
+  <h1 class="h2-title"><span class="h2-l1">Weaving MENA's</span> <span class="h2-l2">venture <em class="h2-em">ecosystem</em> together.</span></h1>
+  <div class="h2-vis" data-fa></div>
+  <div class="h2-now" aria-live="polite"><small id="hNowK">01 · Outloud · Media</small><strong id="hNowT">Conversations worth having in public.</strong></div>
+  <div class="h2-chips" role="tablist" aria-label="Pillars">
+    <button type="button" role="tab" data-form="outloud" style="--c:var(--outloud)" aria-selected="true"><i></i>Outloud<em></em></button>
+    <button type="button" role="tab" data-form="tvs" style="--c:var(--tvs-tint)" aria-selected="false"><i></i>TVS<em></em></button>
+    <button type="button" role="tab" data-form="brickr" style="--c:var(--brickr-tint)" aria-selected="false"><i></i>BRICKR<em></em></button>
+    <button type="button" role="tab" data-form="eureka" style="--c:var(--eureka-tint)" aria-selected="false"><i></i>Eureka<em></em></button>
+    <button type="button" role="tab" data-form="veaas" style="--c:var(--veaas-tint)" aria-selected="false"><i></i>VEaaS<em></em></button>
+  </div>
+  <p class="h2-sub">Hands-on partners for the people building MENA's ventures: operating, investing and advisory experience, knowledge and access for every side of the table.</p>
+  <div class="h2-side">
+    <div class="h2-cta">
+      <a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a>
+      <a class="btn btn-ghost btn-lg h2-more" href="#spaces">Explore the pillars</a>
     </div>
-    <div class="h-copy">
-      <span class="chip glass hero-chip reveal-now"><span class="dots"><i style="--c:var(--outloud)"></i><i style="--c:var(--tvs)"></i><i style="--c:var(--brickr)"></i><i style="--c:var(--eureka)"></i><i style="--c:var(--veaas)"></i></span>Cairo · working across MENA</span>
-      <h1 class="h-title split">Weaving <span>MENA's venture</span> <em class="grad">ecosystem together.</em></h1>
-      <p class="h-sub reveal-now" style="--d:.7s">Hands-on partners for the people building MENA's ventures. We bring operating, investing and advisory experience, knowledge and access to every side of the table, so the ecosystem grows together.</p>
-      <div class="h-cta reveal-now" style="--d:.9s">
-        <a class="btn btn-primary btn-lg magnet" href="app.html">Join VentureWeavers <i data-lucide="arrow-right"></i></a>
-        <a class="btn btn-ghost btn-lg" href="#spaces">Explore the pillars</a>
-      </div>
-      <p class="h-note reveal-now" style="--d:1.1s">One account for everything. Sign up with Google, LinkedIn or email.</p>
-    </div>
-    <div class="h-cap2">
-      <p class="eyebrow">Four pillars · one service</p>
-      <h2>Every side of venture, <span class="grad">woven together.</span></h2>
-      <p>Each form stands for a pillar. Tap one to step inside.</p>
-    </div>
-    <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
   </div>
 </section>
 
@@ -218,7 +209,7 @@
         <div class="ph-dock"><span><i data-lucide="radio"></i></span><span><i data-lucide="monitor-play"></i></span><span><i data-lucide="book-open"></i></span></div>
       </div></div>
       <div class="phone p-c"><div class="scr scr-home">
-        <img class="ph-full" src="assets/forms/scene-tall.webp" alt="">
+        <img class="ph-full ph-form" src="assets/forms/tvs.webp" alt="">
         <div class="ph-top"><img src="assets/brand/vw-icon.png" alt=""><span></span><span></span></div>
       </div></div>
       <div class="phone p-r"><div class="scr scr-panel">
@@ -347,7 +338,7 @@
 </section>
 
 <!-- ============================================================ closing: the five forms gather again -->
-<section class="closing" id="closing" data-fs="constellation">
+<section class="closing" id="closing" data-fs="cycle">
   <div class="cl-vis" data-fa></div>
   <h2>Step into <span class="grad">the ecosystem.</span></h2>
   <p>Join founders, investors and builders across MENA. One account opens Outloud shows, TVS programs, meetings with the partners, the Eureka product waitlists, VW Notes and the library.</p>

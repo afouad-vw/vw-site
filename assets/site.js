@@ -80,22 +80,27 @@
   // Progress of a section passing through the viewport
   const pass = (el) => { const r = el.getBoundingClientRect(); return clamp((vh - r.top) / (vh + r.height)); };
 
-  /* ---------------- hero: copy gives way, the five forms take the stage and get their labels */
-  const hero = $("#top"), copy = $(".h-copy"), hvis = $(".h-vis"), root = document.documentElement;
-  function drawHero() {
-    const p = prog(hero), t = still ? 0 : ease(clamp((p - 0.05) / 0.5));
-    const wide = vw / vh > 0.9;
-    const box = wide
-      ? { l: lerp(57, 6, t), r: lerp(2, 6, t), tp: lerp(16, 16, t), b: lerp(12, 20, t) }
-      : { l: 3, r: 3, tp: lerp(8, 14, t), b: lerp(56, 20, t) };
-    Object.assign(hvis.style, { left: box.l + "%", right: box.r + "%", top: box.tp + "%", bottom: box.b + "%" });
-    const c = clamp(p / 0.22);
-    copy.style.opacity = 1 - c;
-    copy.style.transform = `translateY(${-70 * c}px)`;
-    copy.style.pointerEvents = c > 0.5 ? "none" : "";
-    root.style.setProperty("--hero-t", still ? 1 : t.toFixed(3));
-    hero.style.setProperty("--cap", clamp((t - 0.72) / 0.28));
-  }
+  /* ---------------- hero: one form becomes each pillar; the caption, chips and headline colour follow */
+  const hero = $("#top");
+  const NOW = {
+    outloud: ["01 · Outloud · Media", "Conversations worth having in public.", "#e39b2d"],
+    tvs: ["02 · The Venture School · Education", "Learn it in practice. Lead it in motion.", "#8aaef0"],
+    brickr: ["03 · BRICKR · Fractional leadership", "We don't consult and leave. We build together.", "#e8896a"],
+    eureka: ["04 · Eureka · Products lab", "Products we build in the open.", "#b4a2f5"],
+    veaas: ["+ · VEaaS · For organisations", "Venture ecosystems, built, run and handed over.", "#b4dd5e"],
+  };
+  const chips = $$(".h2-chips button"), nowK = $("#hNowK"), nowT = $("#hNowT"), nowBox = $(".h2-now");
+  addEventListener("vw:form", (e) => {
+    const { name, dwell } = e.detail, n = NOW[name];
+    if (!n) return;
+    nowBox.classList.remove("in"); void nowBox.offsetWidth;
+    nowK.textContent = n[0]; nowT.textContent = n[1]; nowBox.classList.add("in");
+    hero.style.setProperty("--pc", n[2]);
+    hero.style.setProperty("--dwell", (dwell + 1500) / 1000 + "s");
+    chips.forEach((c) => { const on = c.dataset.form === name; c.setAttribute("aria-selected", String(on)); c.classList.remove("run"); if (on) { void c.offsetWidth; c.classList.add("run"); } });
+  });
+  chips.forEach((c) => c.addEventListener("click", () => window.VWField?.pick(c.dataset.form)));
+  function drawHero() {}
 
   /* ---------------- pillars: copy unfolds while the form turns (the turn happens in the field) */
   const spaces = $$(".sp");
