@@ -11,7 +11,7 @@ catch (e) { document.documentElement.classList.add("no-gl"); throw e; }
 renderer.setClearColor(0x000000, 0);
 const small = Math.min(innerWidth, innerHeight) < 700;
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
-const N = small ? 15000 : 24000;
+const N = window.VW_APP ? (small ? 26000 : 42000) : small ? 15000 : 24000;
 const scene = new THREE.Scene();
 const D = 8, FOV = 36;
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
@@ -92,6 +92,7 @@ function threadLine(n) {
     o.push([x, Math.sin(a) * 0.32 + rnd(-.025, .025), Math.cos(a) * 0.32 + rnd(-.025, .025)]); }
   return o;
 }
+function puff(n) { const o = []; for (let i = 0; i < n; i++) { const d = new THREE.Vector3().randomDirection(), r = Math.pow(Math.random(), 0.45) * 1.9; o.push([d.x * r, d.y * r * 0.9, d.z * r * 0.7]); } return o; }
 function ambient(n) { const o = []; for (let i = 0; i < n; i++) { const r = Math.pow(Math.random(), 0.6); const d = new THREE.Vector3().randomDirection(); o.push([d.x * r * 5.2, d.y * r * 2.9, d.z * r * 2.2 - 0.6]); } return o; }
 
 /* ---------------- states: per point local position, centre, effects and look */
@@ -179,6 +180,7 @@ function build(name) {
     return (cache[key] = S);
   }
   if (FORM[name]) writeForm(S, 0, name, N, [0, 0, 0], 1);
+  else if (name === "puff") puff(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0, 0, 0, 0], i * 4); S.M.set([0, PAL_I.thread, 0.2, 0.6], i * 4); });
   else if (name === "thread") threadLine(N).forEach((p, i) => { S.C.set(p, i * 3); S.L.set([0, 0, 0], i * 3); S.F.set([0.03, 1, 0, 0], i * 4); S.M.set([0, PAL_I.thread, 2 + (i / N) * 0.32, 0.7], i * 4); });
   else if (name === "constellation") {
     const A = ANCH[tall ? "tall" : "wide"], nS = Math.round(N * 0.3), nP = Math.round(N * 0.155), sc = 0.38;
@@ -216,7 +218,7 @@ geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50);
 const pal = (i) => Object.values(PAL).map((p) => new THREE.Color(p[i]));
 const U = {
   uTime: { value: 0 }, uMix: { value: 1 }, uPx: { value: renderer.getPixelRatio() }, uSize: { value: 1 },
-  uScatter: { value: 0 }, uDim: { value: 1 }, uFocus: { value: -1 },
+  uScatter: { value: 0 }, uDim: { value: 1 }, uFocus: { value: -1 }, uVivid: { value: window.VW_APP ? 1 : 0 },
   uPointer: { value: new THREE.Vector3(99, 99, 99) }, uPointerOn: { value: 0 }, uTap: { value: new THREE.Vector3(99, 99, 0) }, uTapT: { value: 9 },
   uHot: { value: pal(0) }, uMid: { value: pal(1) }, uCold: { value: pal(2) },
 };
@@ -226,7 +228,7 @@ const mat = new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `${NOISE}
     attribute vec3 aC, bL, bC; attribute vec4 aF, aM, bF, bM; attribute float aR;
-    uniform float uTime, uMix, uPx, uSize, uScatter, uPointerOn, uFocus, uTapT; uniform vec3 uPointer, uTap;
+    uniform float uTime, uMix, uPx, uSize, uScatter, uPointerOn, uFocus, uTapT, uVivid; uniform vec3 uPointer, uTap;
     uniform vec3 uHot[7], uMid[7], uCold[7];
     varying vec3 vCol; varying float vA;
     vec3 shade(float pal, float h){ int i = int(pal + .5); vec3 c = h < .5 ? mix(uCold[i], uMid[i], h * 2.) : mix(uMid[i], uHot[i], min(1., (h - .5) * 2.)); return c; }
@@ -272,8 +274,8 @@ const mat = new THREE.ShaderMaterial({
       vCol = mix(shade(aM.y, heat), shade(bM.y, heat), m) * (.55 + heat * .6);
       vCol = mix(vCol, uHot[pk] * 1.2, pp * .8);
       float foc = uFocus < 0. ? 1. : (abs(mix(aM.y, bM.y, m) - uFocus) < .5 ? 1.25 : .22);
-      vA = (.62 + .38 * min(1., s * 1.6)) * foc;
-      gl_PointSize = uPx * uSize * (1.7 + aR * 1.3) * (.6 + .4 * min(1., s * 1.5)) * (8. / -mv.z);
+      vA = mix(.62 + .38 * min(1., s * 1.6), 1., uVivid) * foc;
+      gl_PointSize = uPx * uSize * (1.7 + aR * 1.3) * mix(.6 + .4 * min(1., s * 1.5), .9 + .25 * min(1., s * 1.5), uVivid) * (8. / -mv.z);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: `uniform float uDim; varying vec3 vCol; varying float vA;
@@ -341,9 +343,21 @@ function measure(el) {
   const len = r.height - vh;
   return { el, over, rect, prog: len > 0 ? Math.min(1, Math.max(0, -r.top / len)) : 0.5 };
 }
-let DECK = null;
+let DECK = null, want = null, phase = "", phaseAt = 0, morphDur = 1.6;
+const DISSOLVE = 0.32, GATHER = 0.62;
 function appTarget() {
   const r = window.VW_APP.resolve(); if (!r) return;
+  const key = r.name === "deck" ? "deck" : r.name;
+  const now = performance.now() / 1000;
+  if (want === null) want = key;
+  if (key !== want && !still) {               // the screen changed: dissolve the current shape where it stands
+    want = key; phase = "dissolve"; phaseAt = now; morphDur = DISSOLVE; go("puff"); T.dim = Math.max(T.dim, 0.75);
+  }
+  if (phase === "dissolve") {
+    if (now - phaseAt < DISSOLVE * 0.9) return; // hold position while it loosens
+    phase = "form"; morphDur = GATHER;            // then glide to the new screen and gather there
+  }
+  if (phase === "form" && U.uMix.value >= 1) { phase = ""; morphDur = 1.6; }
   const vw = innerWidth, vh = innerHeight, hh = halfH(), hw = hh * camera.aspect, k = (2 * hh) / vh;
   activeEl = null; cycling = false;
   if (r.name === "deck") {
@@ -355,7 +369,8 @@ function appTarget() {
         return { key: t.dataset.tile, dx: ((b.left + b.width / 2 - cx) / scale) * k, dy: (-(b.top + b.height / 2 - cy) / scale) * k, s: (Math.min(b.width, b.height) / scale) * k / 3.5 }; }) };
     }
     go(sig);
-    Object.assign(T, { x: ((dr.left + dr.width / 2) / vw - 0.5) * 2 * hw, y: -((dr.top + dr.height / 2) / vh - 0.5) * 2 * hh, s: scale, ry: 0, dim: r.dim });
+    const rr = r.deckRest || dr;
+    Object.assign(T, { x: ((rr.left + rr.width / 2) / vw - 0.5) * 2 * hw, y: -((rr.top + rr.height / 2) / vh - 0.5) * 2 * hh, s: r.deckRest ? 1 : scale, ry: 0, dim: r.dim });
     return;
   }
   if (r.name === "ambient") { go("ambient"); Object.assign(T, { x: 0, y: 0, s: small ? 0.75 : 1, ry: 0, dim: r.dim }); return; }
@@ -453,10 +468,10 @@ renderer.setAnimationLoop(() => {
   U.uTapT.value = Math.min(9, U.uTapT.value + dt);
   target();
   if (cycling && !still && U.uMix.value >= 1 && performance.now() - lastCycle > DWELL) setCi(ci + 1);
-  if (U.uMix.value < 1) U.uMix.value = Math.min(1, U.uMix.value + dt / 1.6);
+  if (U.uMix.value < 1) U.uMix.value = Math.min(1, U.uMix.value + dt / (window.VW_APP ? morphDur : 1.6));
   const y = scrollY; vel += (Math.abs(y - lastY) / Math.max(dt, 0.001) - vel) * 0.12; lastY = y;
   U.uScatter.value = still ? 0 : Math.min(0.28, vel * 0.00018);
-  const app = !!window.VW_APP, k = Math.min(1, dt * (still ? 20 : app ? 9 : 5)), kp = Math.min(1, dt * (still ? 20 : app ? 14 : 6));
+  const app = !!window.VW_APP, fast = app && phase === "form", k = Math.min(1, dt * (still ? 20 : fast ? 10 : app ? 6 : 5)), kp = Math.min(1, dt * (still ? 20 : fast ? 11 : app ? 8 : 6));
   NOW.x += (T.x - NOW.x) * kp; NOW.y += (T.y - NOW.y) * kp;
   for (const key of ["s", "ry", "dim"]) NOW[key] += (T[key] - NOW[key]) * k;
   holder.position.set(NOW.x, NOW.y, 0);
@@ -471,5 +486,5 @@ renderer.setAnimationLoop(() => {
   if (labels.length) placeLabels(cur === "constellation" && U.uMix.value >= 1 && activeEl?.id === "top" && document.documentElement.style.getPropertyValue("--hero-t") > 0.75);
   renderer.render(scene, camera);
 });
-window.VWField = { go, focus: (k) => { U.uFocus.value = k && PAL_I[k] !== undefined ? PAL_I[k] : -1; }, pick: (name) => { const i = CYCLE.indexOf(name); if (i >= 0) setCi(i); }, refresh: () => { secs = sections(); } };
+window.VWField = { dbg: () => ({ cur, phase, want, mix: U.uMix.value, dim: NOW.dim, s: NOW.s, x: NOW.x }), go, focus: (k) => { U.uFocus.value = k && PAL_I[k] !== undefined ? PAL_I[k] : -1; }, pick: (name) => { const i = CYCLE.indexOf(name); if (i >= 0) setCi(i); }, refresh: () => { secs = sections(); } };
 setCi(0);

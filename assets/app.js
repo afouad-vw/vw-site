@@ -56,12 +56,11 @@
       return `<section class="slide s-home" data-key="house" aria-label="Home" ${st}><div class="inner">
         <div class="hm-head">
           <div><span class="kick">Welcome back, Laila</span><h2>Your pillars</h2></div>
-          <button class="hm-next" type="button" data-go="outloud/live"><i class="dotp"></i><span><small>Next up · Open Floor</small><b>Show 02 · Date TBA</b></span><i data-lucide="arrow-up-right"></i></button>
         </div>
         <div class="deck lineup" id="deck">
           ${HOME.map((p, i) => `<button class="ln" type="button" data-slide="${p.key}" data-focus="${p.key}" style="--c:${C[p.key]};--t:${T[p.key]};--i:${i}">
             <span class="ln-vis" data-tile="${p.key}"></span>
-            <span class="ln-txt"><small>${p.n} · ${p.tag}</small><b>${p.name}</b><em>${p.line}</em></span>
+            <span class="ln-txt"><small>${p.n} · ${p.tag}</small><b>${p.name}</b></span>
           </button>`).join("")}
         </div>
       </div></section>`;
@@ -597,11 +596,18 @@
   /* the particle field (field.js) asks what is on screen: the five forms on Home, one form per pillar */
   window.VW_APP = {
     resolve() {
-      const w = track.clientWidth || 1, i = Math.max(0, Math.min(SLIDES.length - 1, Math.round(track.scrollLeft / w))), s = SLIDES[i], el = slides[i];
+      const i = cur, s = SLIDES[i], el = slides[i]; // the screen being moved to, so the shape dissolves the moment the move starts
       const open = app.classList.contains("open");
-      if (s.key === "house") return { name: "deck", deck: $("#deck"), tiles: $$("[data-tile]", el), dim: open ? 0.25 : 1 };
-      if (s.key === "me") return { name: "ambient", dim: open ? 0.12 : 0.24 };
-      return { name: s.key, rect: $(".bld", el).getBoundingClientRect(), dim: open ? 0.25 : 1 };
+      // where a box will sit once its screen has settled (screens slide and scale while moving)
+      const rest = (box) => {
+        const inner = el.firstElementChild, ir = inner.getBoundingClientRect(), b = box.getBoundingClientRect(), tr = track.getBoundingClientRect();
+        const sc = ir.width / Math.max(1, inner.offsetWidth), icx = ir.left + ir.width / 2, icy = ir.top + ir.height / 2;
+        const cx = tr.left + tr.width / 2 + (b.left + b.width / 2 - icx) / sc, cy = icy + (b.top + b.height / 2 - icy) / sc, w = b.width / sc, h = b.height / sc;
+        return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+      };
+      if (s.key === "house") return { name: "deck", deck: $("#deck"), deckRest: rest($("#deck")), tiles: $$("[data-tile]", el), dim: open ? 0.25 : 1 };
+      if (s.key === "me") return { name: "ambient", dim: 0 };
+      return { name: s.key, rect: rest($(".bld", el)), dim: open ? 0.25 : 1 };
     },
   };
   $$("[data-focus]").forEach((t) => {
